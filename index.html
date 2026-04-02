@@ -1,0 +1,2370 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>媽媽愛你 mamaini — AI 補習班教學管理平台</title>
+<style>
+/* -----------------------------------------
+   DESIGN TOKENS
+----------------------------------------- */
+:root {
+  --purple-50:  #F5F3FF;
+  --purple-100: #EDE9FE;
+  --purple-200: #DDD6FE;
+  --purple-300: #C4B5FD;
+  --purple-400: #A78BFA;
+  --purple-500: #8B5CF6;
+  --purple-600: #7C3AED;
+  --purple-700: #6D28D9;
+  --purple-900: #2E1065;
+
+  --pink-400:   #F472B6;
+  --pink-500:   #EC4899;
+
+  --navy:       #1E1B3A;
+  --navy-light: #2D2A50;
+
+  --gray-50:    #F9FAFB;
+  --gray-100:   #F3F4F6;
+  --gray-200:   #E5E7EB;
+  --gray-400:   #9CA3AF;
+  --gray-500:   #6B7280;
+  --gray-700:   #374151;
+  --gray-900:   #111827;
+
+  --white:      #FFFFFF;
+  --bg:         #FAFAFF;
+
+  --radius-sm:  6px;
+  --radius-md:  10px;
+  --radius-lg:  16px;
+  --radius-xl:  24px;
+
+  --shadow-card: 0 4px 24px rgba(124,58,237,0.08);
+  --shadow-hover: 0 8px 32px rgba(124,58,237,0.15);
+}
+
+/* -----------------------------------------
+   BASE
+----------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Noto Sans TC', sans-serif;
+  background: var(--bg);
+  color: var(--gray-900);
+  font-size: 15px;
+  line-height: 1.7;
+}
+a { text-decoration: none; color: inherit; }
+button { font-family: inherit; cursor: pointer; }
+h1,h2,h3,h4 { font-family: 'Plus Jakarta Sans', 'Noto Sans TC', sans-serif; line-height: 1.3; }
+img { max-width: 100%; }
+
+/* -----------------------------------------
+   PAGES
+----------------------------------------- */
+.page { display: none; }
+.page.active { display: block; }
+
+/* -----------------------------------------
+   NAVBAR
+----------------------------------------- */
+.navbar {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--gray-200);
+  padding: 0 40px;
+  display: flex; align-items: center; gap: 32px;
+  height: 64px;
+}
+.nav-logo {
+  display: flex; align-items: center; gap: 8px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 17px; font-weight: 800;
+  color: var(--navy);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.nav-logo .logo-dot {
+  width: 28px; height: 28px; border-radius: 8px;
+  background: linear-gradient(135deg, var(--purple-500), var(--pink-400));
+  display: flex; align-items: center; justify-content: center;
+  color: white; font-size: 13px; font-weight: 800;
+}
+.nav-logo .logo-sub { font-size: 11px; color: var(--gray-400); font-weight: 400; margin-left: 2px; }
+.nav-links { display: flex; gap: 4px; flex: 1; }
+.nav-links button {
+  background: none; border: none;
+  font-size: 14px; color: var(--gray-500); font-weight: 500;
+  padding: 6px 14px; border-radius: var(--radius-sm);
+  transition: color .2s, background .2s;
+  font-family: 'Noto Sans TC', sans-serif;
+}
+.nav-links button:hover, .nav-links button.active { color: var(--purple-600); background: var(--purple-50); }
+.nav-actions { display: flex; gap: 10px; margin-left: auto; }
+.btn-ghost {
+  background: none; border: 1.5px solid var(--gray-200);
+  font-size: 13px; color: var(--gray-700); font-weight: 500;
+  padding: 8px 18px; border-radius: var(--radius-md);
+  transition: border-color .2s, color .2s;
+}
+.btn-ghost:hover { border-color: var(--purple-400); color: var(--purple-600); }
+.btn-primary {
+  background: linear-gradient(135deg, var(--purple-500), var(--purple-600));
+  border: none; color: white; font-size: 13px; font-weight: 600;
+  padding: 8px 20px; border-radius: var(--radius-md);
+  transition: opacity .2s, transform .1s;
+  box-shadow: 0 2px 12px rgba(139,92,246,0.35);
+}
+.btn-primary:hover { opacity: .92; transform: translateY(-1px); }
+.btn-primary:active { transform: scale(.98); }
+.btn-large {
+  font-size: 15px; padding: 13px 32px; border-radius: var(--radius-lg);
+  box-shadow: 0 4px 20px rgba(139,92,246,0.4);
+}
+.btn-outline-large {
+  background: none; border: 1.5px solid var(--purple-300);
+  color: var(--purple-600); font-size: 15px; font-weight: 600;
+  padding: 12px 28px; border-radius: var(--radius-lg);
+  transition: background .2s, color .2s;
+}
+.btn-outline-large:hover { background: var(--purple-50); }
+
+/* -----------------------------------------
+   SECTION HELPERS
+----------------------------------------- */
+.section { padding: 80px 40px; max-width: 1100px; margin: 0 auto; }
+.section-sm { padding: 56px 40px; max-width: 1100px; margin: 0 auto; }
+.section-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--purple-50); color: var(--purple-600);
+  font-size: 12px; font-weight: 600; letter-spacing: .6px; text-transform: uppercase;
+  padding: 5px 14px; border-radius: 20px;
+  border: 1px solid var(--purple-200);
+  margin-bottom: 18px;
+}
+.section-title { font-size: 34px; font-weight: 800; color: var(--navy); margin-bottom: 14px; }
+.section-title span { background: linear-gradient(90deg, var(--purple-500), var(--pink-400)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.section-sub { font-size: 16px; color: var(--gray-500); line-height: 1.8; max-width: 540px; }
+.text-center { text-align: center; }
+.text-center .section-sub { margin: 0 auto; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.flex-center { display: flex; align-items: center; justify-content: center; }
+
+/* -----------------------------------------
+   CARD
+----------------------------------------- */
+.card {
+  background: var(--white);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-card);
+  transition: box-shadow .2s, transform .2s;
+}
+.card:hover { box-shadow: var(--shadow-hover); transform: translateY(-2px); }
+.card-icon {
+  width: 44px; height: 44px; border-radius: var(--radius-md);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; margin-bottom: 14px;
+  background: var(--purple-50);
+}
+
+/* -----------------------------------------
+   BADGE
+----------------------------------------- */
+.badge {
+  display: inline-block; font-size: 11px; font-weight: 600;
+  padding: 3px 10px; border-radius: 20px;
+}
+.badge-red   { background: #FEF2F2; color: #DC2626; }
+.badge-amber { background: #FFFBEB; color: #D97706; }
+.badge-green { background: #F0FDF4; color: #16A34A; }
+.badge-purple{ background: var(--purple-50); color: var(--purple-600); border: 1px solid var(--purple-200); }
+
+/* -----------------------------------------
+   HERO
+----------------------------------------- */
+.hero-section {
+  background: linear-gradient(155deg, #F0EDFF 0%, #FAF8FF 40%, #FFF0F8 80%, #FFF 100%);
+  padding: 80px 40px 0;
+  overflow: hidden;
+  position: relative;
+}
+.hero-inner { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: 1.1fr 1fr; gap: 60px; align-items: center; }
+.hero-eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: white; border: 1px solid var(--purple-200);
+  border-radius: 20px; padding: 6px 16px;
+  font-size: 12px; color: var(--purple-600); font-weight: 600;
+  margin-bottom: 22px;
+  box-shadow: 0 2px 8px rgba(139,92,246,0.12);
+}
+.hero-eyebrow .dot { width: 7px; height: 7px; background: #22C55E; border-radius: 50%; animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1; transform:scale(1)} 50%{opacity:.5; transform:scale(1.3)} }
+.hero-h1 { font-size: 46px; font-weight: 800; color: var(--navy); line-height: 1.2; margin-bottom: 20px; letter-spacing: -.5px; }
+.hero-h1 .grad { background: linear-gradient(90deg, var(--purple-500) 0%, var(--pink-400) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.hero-sub { font-size: 17px; color: var(--gray-500); line-height: 1.8; margin-bottom: 32px; }
+.hero-btns { display: flex; gap: 12px; align-items: center; margin-bottom: 40px; }
+.hero-trust { display: flex; gap: 20px; flex-wrap: wrap; }
+.hero-trust-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--gray-500); }
+.hero-trust-item .icon { font-size: 14px; }
+
+/* Hero visual — mock dashboard */
+.hero-visual { position: relative; padding-bottom: 40px; }
+.hero-card-main {
+  background: white; border-radius: var(--radius-xl);
+  border: 1px solid var(--gray-200);
+  box-shadow: 0 20px 60px rgba(124,58,237,0.12);
+  padding: 20px;
+  position: relative; z-index: 2;
+}
+.hc-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.hc-title { font-size: 13px; font-weight: 600; color: var(--gray-500); }
+.hc-badge { font-size: 10px; background: var(--purple-50); color: var(--purple-600); padding: 2px 8px; border-radius: 20px; font-weight: 600; }
+.student-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--gray-100);
+}
+.student-row:last-child { border-bottom: none; }
+.student-info .name { font-size: 14px; font-weight: 600; color: var(--gray-900); }
+.student-info .sub  { font-size: 12px; color: var(--gray-400); margin-top: 1px; }
+.stat-cards { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-top: 14px; }
+.stat-card { background: var(--purple-50); border-radius: var(--radius-md); padding: 12px; text-align: center; }
+.stat-card .num { font-size: 22px; font-weight: 800; color: var(--purple-600); font-family: 'Plus Jakarta Sans', sans-serif; }
+.stat-card .lbl { font-size: 11px; color: var(--purple-400); margin-top: 2px; }
+/* floating mini cards */
+.hero-float-1 {
+  position: absolute; top: -10px; right: -30px; z-index: 3;
+  background: white; border-radius: var(--radius-lg);
+  border: 1px solid var(--gray-200);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+  padding: 12px 16px; width: 170px;
+}
+.hero-float-2 {
+  position: absolute; bottom: 60px; left: -30px; z-index: 3;
+  background: var(--navy); border-radius: var(--radius-lg);
+  box-shadow: 0 8px 24px rgba(30,27,58,0.25);
+  padding: 12px 16px; width: 160px; color: white;
+}
+.float-label { font-size: 10px; color: var(--gray-400); margin-bottom: 4px; }
+.float-label-dark { font-size: 10px; color: rgba(255,255,255,.5); margin-bottom: 4px; }
+.float-val { font-size: 18px; font-weight: 700; color: var(--purple-600); font-family: 'Plus Jakarta Sans', sans-serif; }
+.float-val-white { font-size: 15px; font-weight: 700; color: white; }
+.float-sub { font-size: 11px; color: var(--gray-400); }
+.float-sub-light { font-size: 11px; color: rgba(255,255,255,.6); }
+.line-indicator { display: flex; gap: 3px; margin-top: 6px; }
+.li-bar { height: 4px; border-radius: 2px; background: var(--purple-200); flex: 1; }
+.li-bar.fill { background: var(--purple-500); }
+
+/* -----------------------------------------
+   PAIN SECTION
+----------------------------------------- */
+.pain-section { background: var(--navy); padding: 72px 40px; }
+.pain-inner { max-width: 1100px; margin: 0 auto; }
+.pain-title { font-size: 32px; font-weight: 800; color: white; margin-bottom: 10px; }
+.pain-sub { font-size: 15px; color: rgba(255,255,255,.5); margin-bottom: 44px; }
+.pain-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.pain-card {
+  background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1);
+  border-radius: var(--radius-lg); padding: 24px;
+  transition: background .2s;
+}
+.pain-card:hover { background: rgba(255,255,255,.1); }
+.pain-icon { font-size: 28px; margin-bottom: 12px; }
+.pain-card h3 { font-size: 14px; font-weight: 700; color: white; margin-bottom: 8px; }
+.pain-card p { font-size: 13px; color: rgba(255,255,255,.5); line-height: 1.7; }
+
+/* -----------------------------------------
+   FEATURES
+----------------------------------------- */
+.feature-row { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; margin-bottom: 80px; }
+.feature-row.reverse { direction: rtl; }
+.feature-row.reverse > * { direction: ltr; }
+.feature-visual {
+  background: linear-gradient(135deg, var(--purple-50), #F0E6FF);
+  border-radius: var(--radius-xl);
+  padding: 32px;
+  border: 1px solid var(--purple-100);
+}
+.feature-tag { margin-bottom: 14px; }
+.feature-title { font-size: 26px; font-weight: 800; color: var(--navy); margin-bottom: 14px; }
+.feature-desc { font-size: 15px; color: var(--gray-500); line-height: 1.9; margin-bottom: 20px; }
+.feature-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.feature-list li { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; color: var(--gray-600); }
+.feature-list li::before { content: ''; width: 18px; height: 18px; border-radius: 50%; background: linear-gradient(135deg, var(--purple-400), var(--pink-400)); display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+
+/* mini UI elements for feature visuals */
+.mini-table { width: 100%; border-collapse: collapse; }
+.mini-table th { font-size: 11px; color: var(--gray-400); font-weight: 500; text-align: left; padding: 6px 0; border-bottom: 1px solid var(--gray-200); }
+.mini-table td { font-size: 12px; padding: 9px 0; border-bottom: 1px solid var(--gray-100); color: var(--gray-700); }
+.mini-bar-bg { height: 6px; background: var(--gray-100); border-radius: 3px; overflow: hidden; }
+.mini-bar-fill { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--purple-400), var(--pink-400)); }
+.mini-score { font-size: 12px; font-weight: 700; }
+.mini-score.warn { color: #DC2626; }
+.mini-score.ok   { color: #16A34A; }
+
+/* notification card */
+.notif-card {
+  background: white; border-radius: var(--radius-lg);
+  border: 1px solid var(--gray-200);
+  padding: 14px 16px; margin-bottom: 10px;
+  display: flex; align-items: flex-start; gap: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.06);
+}
+.notif-icon-wrap {
+  width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+  background: linear-gradient(135deg, var(--purple-400), var(--pink-400));
+  display: flex; align-items: center; justify-content: center; font-size: 16px;
+}
+.notif-title { font-size: 13px; font-weight: 600; color: var(--gray-800); }
+.notif-sub   { font-size: 11px; color: var(--gray-400); margin-top: 2px; }
+
+/* -----------------------------------------
+   ROLES SECTION
+----------------------------------------- */
+.roles-wrap { background: linear-gradient(160deg, #F5F3FF 0%, #FFF0F8 100%); padding: 80px 40px; }
+.roles-inner { max-width: 1100px; margin: 0 auto; }
+.role-tabs { display: flex; gap: 8px; margin: 32px 0 28px; flex-wrap: wrap; }
+.role-tab {
+  background: none; border: 1.5px solid var(--gray-200);
+  border-radius: 20px; padding: 8px 20px; font-size: 13px;
+  color: var(--gray-500); font-weight: 500; transition: all .2s;
+  font-family: 'Noto Sans TC', sans-serif;
+}
+.role-tab.active, .role-tab:hover {
+  background: var(--purple-600); color: white;
+  border-color: var(--purple-600);
+}
+.role-content { display: none; }
+.role-content.active { display: grid; grid-template-columns: 1.2fr 1fr; gap: 48px; align-items: start; }
+.role-features { display: flex; flex-direction: column; gap: 14px; margin-top: 8px; }
+.role-feat-item {
+  display: flex; align-items: flex-start; gap: 14px;
+  padding: 16px; background: white; border-radius: var(--radius-lg);
+  border: 1px solid var(--gray-200); box-shadow: 0 2px 8px rgba(0,0,0,.04);
+}
+.role-feat-icon {
+  width: 38px; height: 38px; border-radius: var(--radius-md); flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 18px;
+  background: var(--purple-50);
+}
+.role-feat-title { font-size: 14px; font-weight: 600; color: var(--gray-900); margin-bottom: 3px; }
+.role-feat-desc  { font-size: 12px; color: var(--gray-400); line-height: 1.6; }
+.role-visual-wrap { position: sticky; top: 80px; }
+
+/* -----------------------------------------
+   PRICING
+----------------------------------------- */
+.pricing-header { text-align: center; margin-bottom: 48px; }
+.pricing-toggle {
+  display: inline-flex; background: var(--gray-100);
+  border-radius: 20px; padding: 3px; margin-bottom: 48px;
+}
+.p-toggle-btn {
+  background: none; border: none; padding: 7px 20px; border-radius: 18px;
+  font-size: 13px; font-weight: 500; color: var(--gray-500);
+  font-family: 'Noto Sans TC', sans-serif; transition: all .2s;
+}
+.p-toggle-btn.active { background: white; color: var(--purple-600); font-weight: 700; box-shadow: 0 2px 8px rgba(0,0,0,.1); }
+.pricing-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.pricing-card {
+  background: white; border: 1.5px solid var(--gray-200);
+  border-radius: var(--radius-xl); padding: 32px;
+  position: relative; transition: box-shadow .2s, transform .2s;
+  box-shadow: 0 4px 16px rgba(0,0,0,.06);
+}
+.pricing-card:hover { box-shadow: 0 12px 40px rgba(124,58,237,.12); transform: translateY(-3px); }
+.pricing-card.featured {
+  border: 2px solid var(--purple-400);
+  background: linear-gradient(160deg, #FAF8FF 0%, white 100%);
+  box-shadow: 0 8px 32px rgba(124,58,237,0.15);
+}
+.pricing-badge {
+  position: absolute; top: -13px; left: 50%; transform: translateX(-50%);
+  background: linear-gradient(90deg, var(--purple-500), var(--pink-400));
+  color: white; font-size: 11px; font-weight: 700;
+  padding: 4px 16px; border-radius: 20px; white-space: nowrap;
+}
+.plan-name { font-size: 13px; color: var(--gray-400); font-weight: 500; margin-bottom: 10px; }
+.plan-price { font-size: 38px; font-weight: 800; color: var(--navy); font-family: 'Plus Jakarta Sans', sans-serif; }
+.plan-price span { font-size: 16px; font-weight: 400; color: var(--gray-400); }
+.plan-desc { font-size: 13px; color: var(--gray-400); margin: 12px 0 24px; min-height: 38px; }
+.plan-divider { border: none; border-top: 1px solid var(--gray-100); margin-bottom: 20px; }
+.plan-features { list-style: none; display: flex; flex-direction: column; gap: 11px; margin-bottom: 28px; }
+.plan-features li { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; color: var(--gray-600); }
+.plan-features li .check { color: var(--purple-500); font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+.plan-features li .cross { color: var(--gray-300); font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+.plan-cta {
+  width: 100%; padding: 12px; border-radius: var(--radius-lg);
+  font-size: 14px; font-weight: 700; text-align: center;
+  font-family: 'Noto Sans TC', sans-serif; cursor: default; transition: all .2s;
+}
+.plan-cta-pri {
+  background: linear-gradient(135deg, var(--purple-500), var(--purple-600));
+  color: white; border: none;
+  box-shadow: 0 4px 16px rgba(139,92,246,0.35);
+}
+.plan-cta-pri:hover { opacity: .9; transform: translateY(-1px); }
+.plan-cta-ghost {
+  background: none; border: 1.5px solid var(--gray-200); color: var(--gray-600);
+}
+.plan-cta-ghost:hover { border-color: var(--purple-300); color: var(--purple-600); }
+.pricing-note { text-align: center; margin-top: 28px; font-size: 13px; color: var(--gray-400); }
+
+/* Pricing table */
+.price-compare-table { width: 100%; border-collapse: collapse; margin-top: 48px; font-size: 13px; }
+.price-compare-table th { background: var(--purple-50); color: var(--purple-700); font-weight: 700; padding: 12px 16px; text-align: left; border-bottom: 2px solid var(--purple-200); }
+.price-compare-table th:first-child { border-radius: var(--radius-md) 0 0 0; }
+.price-compare-table th:last-child { border-radius: 0 var(--radius-md) 0 0; }
+.price-compare-table td { padding: 11px 16px; border-bottom: 1px solid var(--gray-100); color: var(--gray-700); }
+.price-compare-table tr:hover td { background: var(--gray-50); }
+.check-y { color: var(--purple-500); font-weight: 700; }
+.check-n { color: var(--gray-300); }
+
+/* FAQ */
+.faq-list { max-width: 700px; margin: 0 auto; }
+.faq-item { border: 1px solid var(--gray-200); border-radius: var(--radius-lg); margin-bottom: 10px; overflow: hidden; }
+.faq-q { padding: 16px 20px; font-size: 14px; font-weight: 600; color: var(--gray-800); cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+.faq-q:hover { background: var(--gray-50); }
+.faq-a { padding: 0 20px 16px; font-size: 13px; color: var(--gray-500); line-height: 1.8; display: none; }
+.faq-item.open .faq-a { display: block; }
+.faq-arrow { font-size: 12px; color: var(--gray-400); transition: transform .2s; }
+.faq-item.open .faq-arrow { transform: rotate(180deg); }
+
+/* -----------------------------------------
+   ABOUT
+----------------------------------------- */
+.about-hero {
+  background: linear-gradient(155deg, #1E1B3A 0%, #2D2A50 100%);
+  padding: 80px 40px 72px; color: white; text-align: center;
+}
+.about-hero h1 { font-size: 40px; font-weight: 800; color: white; margin-bottom: 16px; }
+.about-hero p { font-size: 16px; color: rgba(255,255,255,.6); max-width: 560px; margin: 0 auto; }
+.values-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; }
+.value-card { border-radius: var(--radius-lg); padding: 28px; border: 1px solid var(--gray-200); background: white; box-shadow: var(--shadow-card); }
+.value-card .v-icon { font-size: 28px; margin-bottom: 12px; }
+.value-card h3 { font-size: 16px; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
+.value-card p { font-size: 13px; color: var(--gray-500); line-height: 1.8; }
+.roadmap { display: flex; gap: 0; }
+.roadmap-item { flex: 1; border-top: 3px solid var(--gray-200); padding-top: 20px; padding-right: 20px; position: relative; }
+.roadmap-item.done { border-top-color: var(--purple-500); }
+.roadmap-item.active { border-top-color: var(--pink-400); }
+.roadmap-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--gray-300); position: absolute; top: -7.5px; left: 0; }
+.roadmap-item.done .roadmap-dot { background: var(--purple-500); }
+.roadmap-item.active .roadmap-dot { background: var(--pink-400); box-shadow: 0 0 0 3px rgba(236,72,153,.2); }
+.roadmap-phase { font-size: 11px; font-weight: 700; color: var(--gray-400); text-transform: uppercase; letter-spacing: .6px; margin-bottom: 8px; }
+.roadmap-title { font-size: 15px; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
+.roadmap-items { font-size: 12px; color: var(--gray-500); line-height: 1.9; }
+
+/* -----------------------------------------
+   LEGAL
+----------------------------------------- */
+.legal-wrap { max-width: 800px; margin: 0 auto; padding: 56px 40px; }
+.legal-tabs { display: flex; gap: 4px; border-bottom: 2px solid var(--gray-200); margin-bottom: 40px; }
+.legal-tab {
+  padding: 10px 20px; font-size: 14px; color: var(--gray-500); font-weight: 500;
+  border: none; background: none; cursor: pointer; font-family: 'Noto Sans TC', sans-serif;
+  border-bottom: 2px solid transparent; margin-bottom: -2px; transition: color .2s;
+}
+.legal-tab.active { color: var(--purple-600); border-bottom-color: var(--purple-600); font-weight: 700; }
+.legal-content { display: none; }
+.legal-content.active { display: block; }
+.legal-content h2 { font-size: 22px; font-weight: 700; color: var(--navy); margin: 32px 0 12px; }
+.legal-content h2:first-child { margin-top: 0; }
+.legal-content p { font-size: 14px; color: var(--gray-600); line-height: 1.9; margin-bottom: 14px; }
+.legal-content ul { padding-left: 20px; margin-bottom: 14px; }
+.legal-content ul li { font-size: 14px; color: var(--gray-600); line-height: 1.9; margin-bottom: 6px; }
+.legal-update { font-size: 12px; color: var(--gray-400); margin-bottom: 32px; }
+
+/* -----------------------------------------
+   LOGIN
+----------------------------------------- */
+.login-page {
+  min-height: calc(100vh - 64px);
+  background: linear-gradient(155deg, #F0EDFF 0%, #FFF0F8 100%);
+  display: flex; align-items: center; justify-content: center; padding: 60px 24px;
+}
+.login-inner { text-align: center; max-width: 640px; width: 100%; }
+.login-inner h1 { font-size: 30px; font-weight: 800; color: var(--navy); margin-bottom: 10px; }
+.login-inner p { font-size: 15px; color: var(--gray-400); margin-bottom: 40px; }
+.login-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 28px; }
+.login-card {
+  background: white; border: 1.5px solid var(--gray-200);
+  border-radius: var(--radius-xl); padding: 32px 24px;
+  text-align: center; cursor: default; transition: all .2s;
+  box-shadow: 0 4px 16px rgba(0,0,0,.06);
+}
+.login-card:hover { border-color: var(--purple-400); box-shadow: var(--shadow-hover); transform: translateY(-2px); }
+.login-card .lc-icon { font-size: 40px; margin-bottom: 14px; }
+.login-card h2 { font-size: 17px; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
+.login-card p { font-size: 13px; color: var(--gray-400); line-height: 1.7; margin-bottom: 20px; }
+.lc-btn {
+  display: inline-block; width: 100%;
+  background: linear-gradient(135deg, var(--purple-500), var(--purple-600));
+  color: white; padding: 11px 20px; border-radius: var(--radius-md);
+  font-size: 14px; font-weight: 700; border: none; cursor: default;
+  font-family: 'Noto Sans TC', sans-serif;
+}
+.login-footnote { font-size: 13px; color: var(--gray-400); }
+.login-footnote a { color: var(--purple-500); text-decoration: underline; cursor: pointer; }
+
+/* -----------------------------------------
+   NAV DROPDOWN
+----------------------------------------- */
+.nav-dropdown { position: relative; }
+.nav-dropdown-trigger {
+  background: none; border: none;
+  font-size: 14px; color: var(--gray-500); font-weight: 500;
+  padding: 6px 14px; border-radius: var(--radius-sm);
+  transition: color .2s, background .2s;
+  font-family: 'Noto Sans TC', sans-serif; cursor: pointer;
+}
+.nav-dropdown-trigger:hover,
+.nav-dropdown-trigger.active { color: var(--purple-600); background: var(--purple-50); }
+.nav-dropdown-menu {
+  display: none; position: absolute; top: calc(100% + 8px); left: 0;
+  background: white; border: 1px solid var(--gray-200);
+  border-radius: var(--radius-lg); padding: 8px;
+  box-shadow: 0 12px 40px rgba(124,58,237,0.15);
+  min-width: 260px; z-index: 999;
+}
+.nav-dropdown-menu.open { display: block; }
+.nav-dropdown-menu a {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 10px 12px; border-radius: var(--radius-md);
+  cursor: pointer; transition: background .15s;
+  font-size: 13px; line-height: 1.5;
+}
+.nav-dropdown-menu a:hover { background: var(--purple-50); }
+.nav-dropdown-menu a strong { color: var(--navy); font-size: 13px; }
+.nav-dropdown-menu a small { color: var(--gray-400); font-size: 11px; }
+.nd-icon { font-size: 20px; flex-shrink: 0; margin-top: 2px; }
+.nd-divider { height: 1px; background: var(--gray-200); margin: 6px 0; }
+
+/* -----------------------------------------
+   REGISTER HUB PAGE
+----------------------------------------- */
+.register-hub {
+  min-height: calc(100vh - 64px);
+  background: linear-gradient(155deg, #F0EDFF 0%, #FFF0F8 100%);
+  display: flex; align-items: center; justify-content: center; padding: 60px 24px;
+}
+.register-hub-inner { text-align: center; max-width: 780px; width: 100%; }
+.register-hub-inner h1 { font-size: 30px; font-weight: 800; color: var(--navy); margin-bottom: 10px; }
+.register-hub-inner > p { font-size: 15px; color: var(--gray-400); margin-bottom: 40px; }
+.register-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 28px; }
+.register-card {
+  background: white; border: 1.5px solid var(--gray-200);
+  border-radius: var(--radius-xl); padding: 28px 20px;
+  text-align: center; transition: all .2s;
+  box-shadow: 0 4px 16px rgba(0,0,0,.06); cursor: default;
+}
+.register-card:hover { border-color: var(--purple-400); box-shadow: var(--shadow-hover); transform: translateY(-2px); }
+.register-card .rc-icon { font-size: 36px; margin-bottom: 12px; }
+.register-card h2 { font-size: 16px; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
+.register-card p { font-size: 12px; color: var(--gray-400); line-height: 1.7; margin-bottom: 18px; }
+.register-card .rc-note { font-size: 11px; color: var(--purple-500); background: var(--purple-50); padding: 4px 10px; border-radius: 20px; display: inline-block; margin-bottom: 16px; }
+.rc-btn {
+  display: block; width: 100%;
+  background: linear-gradient(135deg, var(--purple-500), var(--purple-600));
+  color: white; padding: 10px 16px; border-radius: var(--radius-md);
+  font-size: 13px; font-weight: 700; border: none; cursor: pointer;
+  font-family: 'Noto Sans TC', sans-serif; transition: opacity .2s;
+}
+.rc-btn:hover { opacity: .88; }
+.rc-btn-ghost {
+  display: block; width: 100%;
+  background: none; border: 1.5px solid var(--gray-200);
+  color: var(--gray-700); padding: 9px 16px; border-radius: var(--radius-md);
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  font-family: 'Noto Sans TC', sans-serif; transition: all .2s;
+}
+.rc-btn-ghost:hover { border-color: var(--purple-400); color: var(--purple-600); }
+.register-footnote { font-size: 13px; color: var(--gray-400); margin-top: 4px; }
+.register-footnote a { color: var(--purple-500); text-decoration: underline; cursor: pointer; }
+ */
+.contact-grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: 48px; align-items: start; }
+.contact-info-items { display: flex; flex-direction: column; gap: 16px; margin-top: 24px; }
+.contact-info-item {
+  display: flex; align-items: flex-start; gap: 14px;
+  padding: 18px; background: white; border: 1px solid var(--gray-200);
+  border-radius: var(--radius-lg); box-shadow: var(--shadow-card);
+}
+.ci-icon { width: 40px; height: 40px; border-radius: var(--radius-md); flex-shrink: 0; background: var(--purple-50); display: flex; align-items: center; justify-content: center; font-size: 18px; }
+.ci-title { font-size: 14px; font-weight: 700; color: var(--navy); margin-bottom: 3px; }
+.ci-desc  { font-size: 13px; color: var(--gray-400); line-height: 1.6; }
+.contact-form-wrap {
+  background: white; border: 1px solid var(--gray-200);
+  border-radius: var(--radius-xl); padding: 36px;
+  box-shadow: var(--shadow-card);
+}
+.form-row { margin-bottom: 18px; }
+.form-label { font-size: 13px; font-weight: 600; color: var(--gray-700); margin-bottom: 6px; display: block; }
+.form-input {
+  width: 100%; padding: 10px 14px;
+  border: 1.5px solid var(--gray-200); border-radius: var(--radius-md);
+  font-size: 14px; color: var(--gray-700); font-family: 'Noto Sans TC', sans-serif;
+  outline: none; transition: border-color .2s;
+}
+.form-input:focus { border-color: var(--purple-400); }
+.form-select {
+  width: 100%; padding: 10px 14px;
+  border: 1.5px solid var(--gray-200); border-radius: var(--radius-md);
+  font-size: 14px; color: var(--gray-700); font-family: 'Noto Sans TC', sans-serif;
+  background: white; outline: none; transition: border-color .2s;
+}
+.form-textarea {
+  width: 100%; padding: 10px 14px;
+  border: 1.5px solid var(--gray-200); border-radius: var(--radius-md);
+  font-size: 14px; color: var(--gray-700); font-family: 'Noto Sans TC', sans-serif;
+  outline: none; resize: vertical; min-height: 110px; transition: border-color .2s;
+}
+.form-textarea:focus { border-color: var(--purple-400); }
+.form-submit { width: 100%; }
+
+/* Beta Card */
+.beta-cta-card {
+  background: linear-gradient(135deg, var(--navy), #2D2A50);
+  border-radius: var(--radius-xl); padding: 40px; color: white;
+  margin-top: 48px; text-align: center;
+}
+.beta-cta-card h2 { font-size: 24px; font-weight: 800; color: white; margin-bottom: 10px; }
+.beta-cta-card p { font-size: 14px; color: rgba(255,255,255,.6); margin-bottom: 24px; }
+.beta-perks { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; margin-bottom: 28px; }
+.beta-perk { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12); border-radius: var(--radius-md); padding: 10px 18px; font-size: 13px; color: rgba(255,255,255,.8); }
+
+/* -----------------------------------------
+   FOOTER
+----------------------------------------- */
+.footer { background: var(--navy); color: rgba(255,255,255,.6); padding: 64px 40px 36px; }
+.footer-inner { max-width: 1100px; margin: 0 auto; }
+.footer-top { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 40px; margin-bottom: 48px; }
+.footer-brand .logo { color: white; font-size: 17px; font-weight: 800; font-family: 'Plus Jakarta Sans', sans-serif; margin-bottom: 10px; }
+.footer-brand p { font-size: 13px; line-height: 1.8; }
+.footer-col h4 { font-size: 13px; font-weight: 700; color: rgba(255,255,255,.9); margin-bottom: 14px; }
+.footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.footer-col ul li { font-size: 13px; cursor: pointer; transition: color .2s; }
+.footer-col ul li:hover { color: rgba(255,255,255,.9); }
+.footer-bottom { border-top: 1px solid rgba(255,255,255,.1); padding-top: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+.footer-bottom .copy { font-size: 12px; }
+.footer-yingying {
+  display: flex; align-items: center; gap: 8px; font-size: 12px; color: rgba(255,255,255,.35);
+}
+.footer-yingying span { color: rgba(255,255,255,.5); }
+
+/* -----------------------------------------
+   FEATURE DETAIL PAGES (Sub-sections)
+----------------------------------------- */
+.page-hero {
+  background: linear-gradient(155deg, #F0EDFF, #FFF0F8);
+  padding: 64px 40px;
+}
+.page-hero-inner { max-width: 1100px; margin: 0 auto; }
+.page-hero h1 { font-size: 38px; font-weight: 800; color: var(--navy); margin-bottom: 12px; }
+.page-hero p { font-size: 16px; color: var(--gray-500); max-width: 560px; }
+
+/* -----------------------------------------
+   FLOW STEPS
+----------------------------------------- */
+.step-flow { display: flex; gap: 0; align-items: stretch; }
+.step { flex: 1; position: relative; }
+.step:not(:last-child)::after {
+  content: '\2192'; position: absolute; right: -16px; top: 24px;
+  font-size: 18px; color: var(--purple-300); z-index: 1;
+}
+.step-card { background: white; border: 1px solid var(--gray-200); border-radius: var(--radius-lg); padding: 20px 16px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,.05); margin-right: 32px; height: 100%; }
+.step:last-child .step-card { margin-right: 0; }
+.step-num { width: 32px; height: 32px; background: linear-gradient(135deg, var(--purple-500), var(--pink-400)); border-radius: 50%; color: white; font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; font-family: 'Plus Jakarta Sans', sans-serif; }
+.step-title { font-size: 13px; font-weight: 700; color: var(--navy); margin-bottom: 6px; }
+.step-desc  { font-size: 12px; color: var(--gray-400); line-height: 1.6; }
+
+/* -----------------------------------------
+   RESPONSIVE
+----------------------------------------- */
+@media (max-width: 900px) {
+  .hero-inner, .feature-row, .contact-grid, .grid-2, .role-content.active { grid-template-columns: 1fr; }
+  .hero-h1 { font-size: 34px; }
+  .hero-float-1, .hero-float-2 { display: none; }
+  .pain-grid, .grid-3, .grid-4, .pricing-cards { grid-template-columns: 1fr 1fr; }
+  .footer-top { grid-template-columns: 1fr 1fr; }
+  .section, .section-sm { padding: 60px 20px; }
+  .navbar { padding: 0 20px; }
+  .nav-links { display: none; }
+  .step-flow { flex-wrap: wrap; }
+  .step:not(:last-child)::after { display: none; }
+  .step-card { margin-right: 0; margin-bottom: 12px; }
+}
+
+/* -----------------------------------------
+   FORM PAGES (tenant-register, student-register, parent-register, forgot-password)
+----------------------------------------- */
+.form-page-hero {
+  background: linear-gradient(155deg, #F0EDFF 0%, #FFF0F8 100%);
+  padding: 56px 40px 48px;
+  text-align: center;
+}
+.form-page-hero-inner { max-width: 600px; margin: 0 auto; }
+.form-page-hero h1 { font-size: 36px; font-weight: 800; color: var(--navy); margin-bottom: 10px; }
+.form-page-hero p { font-size: 15px; color: var(--gray-400); }
+.form-page-body {
+  max-width: 1000px; margin: 0 auto;
+  padding: 48px 40px 64px;
+  display: grid; grid-template-columns: 1fr 300px; gap: 32px; align-items: start;
+}
+.form-page-body-narrow {
+  max-width: 540px; display: block; margin: 0 auto; padding: 48px 24px 64px;
+}
+.form-card {
+  background: white; border: 1px solid var(--gray-200);
+  border-radius: var(--radius-xl); padding: 36px;
+  box-shadow: var(--shadow-card);
+}
+.form-card-title {
+  font-size: 17px; font-weight: 700; color: var(--navy);
+  margin-bottom: 20px; padding-bottom: 12px;
+  border-bottom: 1px solid var(--gray-100);
+}
+.form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.form-hint { font-size: 11px; color: var(--gray-400); margin-top: 5px; }
+.form-submit-btn {
+  width: 100%; padding: 14px;
+  background: linear-gradient(135deg, var(--purple-500), var(--purple-600));
+  color: white; border: none; border-radius: var(--radius-lg);
+  font-size: 15px; font-weight: 700; cursor: pointer;
+  font-family: 'Noto Sans TC', sans-serif;
+  box-shadow: 0 4px 16px rgba(139,92,246,0.35);
+  margin-top: 8px; transition: opacity .2s, transform .1s;
+}
+.form-submit-btn:hover { opacity: .92; transform: translateY(-1px); }
+.form-back-link { text-align: center; font-size: 13px; color: var(--gray-400); margin-top: 16px; }
+.form-back-link a { color: var(--purple-500); text-decoration: underline; cursor: pointer; }
+.form-steps { display: flex; align-items: center; gap: 8px; margin-bottom: 28px; flex-wrap: wrap; }
+.form-step { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--gray-400); }
+.form-step span { width: 24px; height: 24px; border-radius: 50%; background: var(--gray-200); color: var(--gray-500); font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.form-step.active { color: var(--purple-600); font-weight: 700; }
+.form-step.active span { background: linear-gradient(135deg, var(--purple-500), var(--purple-600)); color: white; }
+.form-step-arrow { color: var(--gray-300); font-size: 14px; }
+.form-side-info { display: flex; flex-direction: column; gap: 16px; }
+.form-info-card { background: var(--purple-50); border: 1px solid var(--purple-100); border-radius: var(--radius-lg); padding: 20px; }
+.form-info-icon { font-size: 24px; margin-bottom: 8px; }
+.form-info-card h3 { font-size: 14px; font-weight: 700; color: var(--navy); margin-bottom: 6px; }
+.form-info-card p { font-size: 13px; color: var(--gray-500); line-height: 1.7; margin: 0; }
+/* Role selector */
+.role-select-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 8px; }
+.role-select-card { border: 2px solid var(--gray-200); border-radius: var(--radius-lg); padding: 20px; text-align: center; cursor: pointer; transition: all .2s; }
+.role-select-card:hover { border-color: var(--purple-300); }
+.role-select-card.active { border-color: var(--purple-500); background: var(--purple-50); }
+.rs-icon { font-size: 28px; margin-bottom: 8px; }
+.rs-label { font-size: 14px; font-weight: 700; color: var(--navy); }
+
+/* -----------------------------------------
+   SCROLL REVEAL (lightweight)
+----------------------------------------- */
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity .6s ease, transform .6s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════
+     NAVBAR (shared)
+════════════════════════════════════════ -->
+<nav class="navbar" id="main-nav">
+  <div class="nav-logo" onclick="showPage('home')">
+    <div class="logo-dot">M</div>
+    <div>
+      媽媽愛你 <span style="font-size:11px; color:var(--gray-400); font-weight:400; margin-left:2px;">mamaini</span>
+    </div>
+  </div>
+  <div class="nav-links">
+    <button onclick="showPage('features')" data-page="features">功能介紹</button>
+    <button onclick="showPage('pricing')" data-page="pricing">方案定價</button>
+    <button onclick="showPage('about')" data-page="about">關於平台</button>
+    <button onclick="showPage('faq')" data-page="faq">常見問題</button>
+    <button onclick="showPage('contact')" data-page="contact">聯絡我們</button>
+    <div class="nav-dropdown" id="nav-register-wrap">
+      <button class="nav-dropdown-trigger" onclick="toggleNavDropdown('register')" data-page="register">申請帳號 ▾</button>
+      <div class="nav-dropdown-menu" id="nav-dropdown-menu-register">
+        <a onclick="showPage('tenant-register-form'); closeNavDropdown()">
+          <span class="nd-icon">🏫</span>
+          <span><strong>補習班入駐</strong><br><small>申請試用，開設補習班帳號</small></span>
+        </a>
+        <a onclick="showPage('student-register-form'); closeNavDropdown()">
+          <span class="nd-icon">🎓</span>
+          <span><strong>學生 / 老師申請</strong><br><small>加入已有的補習班帳號</small></span>
+        </a>
+        <a onclick="showPage('parent-register-form'); closeNavDropdown()">
+          <span class="nd-icon">👨‍👩‍👧</span>
+          <span><strong>家長申請</strong><br><small>連結孩子的學習帳號</small></span>
+        </a>
+        <div class="nd-divider"></div>
+        <a onclick="showPage('forgot-password-form'); closeNavDropdown()">
+          <span class="nd-icon">🔑</span>
+          <span><strong>忘記密碼</strong><br><small>重設登入密碼</small></span>
+        </a>
+      </div>
+    </div>
+    <div class="nav-dropdown" id="nav-login-wrap">
+      <button class="nav-dropdown-trigger" onclick="toggleNavDropdown('login')">登入 ▾</button>
+      <div class="nav-dropdown-menu" id="nav-dropdown-menu-login">
+        <a onclick="showPage('login'); closeNavDropdown()">
+          <span class="nd-icon">👨‍🏫</span>
+          <span><strong>老師 / 行政管理者</strong><br><small>管理班級、出題、訂閱</small></span>
+        </a>
+        <a onclick="showPage('login'); closeNavDropdown()">
+          <span class="nd-icon">📚</span>
+          <span><strong>學生 / 家長</strong><br><small>查看測驗、弱點分析、課程</small></span>
+        </a>
+      </div>
+    </div>
+  </div>
+  <div class="nav-actions">
+    <button class="btn-ghost" onclick="showPage('legal')">政策條款</button>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════
+     PAGE: HOME
+════════════════════════════════════════ -->
+<div class="page active" id="page-home">
+
+  <!-- Hero -->
+  <div class="hero-section">
+    <div class="hero-inner">
+      <div>
+        <div class="hero-eyebrow">
+          <span class="dot"></span>
+          Beta 早鳥招募中 · 前 3 個月完全免費
+        </div>
+        <h1 class="hero-h1">
+          讓補習班老師<br>
+          <span class="grad">不再靠記憶</span><br>
+          管理學習弱點
+        </h1>
+        <p class="hero-sub">AI 自動分析每次測驗，追蹤每位學生的知識點弱點。<br>線上出題、批改、課程回放、LINE 通知，一個平台搞定。</p>
+        <div class="hero-btns">
+          <button class="btn-primary btn-large" onclick="showPage('tenant-register-form')">免費試用 30 天</button>
+          <button class="btn-outline-large" onclick="showPage('features')">了解功能 →</button>
+        </div>
+        <div class="hero-trust">
+          <div class="hero-trust-item"><span class="icon">🇹🇼</span> 台灣本地 GCP 機房</div>
+          <div class="hero-trust-item"><span class="icon">🔒</span> 符合個資法</div>
+          <div class="hero-trust-item"><span class="icon">💳</span> 試用無需信用卡</div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <!-- 浮動小卡 1 -->
+        <div class="hero-float-1">
+          <div class="float-label">本月測驗次數</div>
+          <div class="float-val">24</div>
+          <div class="float-sub">↑ 較上月 +12%</div>
+          <div class="line-indicator">
+            <div class="li-bar fill"></div><div class="li-bar fill"></div>
+            <div class="li-bar fill"></div><div class="li-bar"></div>
+          </div>
+        </div>
+        <!-- 主卡 -->
+        <div class="hero-card-main">
+          <div class="hc-header">
+            <span class="hc-title">本週需關注學生</span>
+            <span class="hc-badge">AI 分析</span>
+          </div>
+          <div class="student-row">
+            <div class="student-info">
+              <div class="name">王小明</div>
+              <div class="sub">數學・幾何概念</div>
+            </div>
+            <span class="badge badge-red">連續 3 次錯誤</span>
+          </div>
+          <div class="student-row">
+            <div class="student-info">
+              <div class="name">李小花</div>
+              <div class="sub">數學・分數計算</div>
+            </div>
+            <span class="badge badge-amber">正確率 42%</span>
+          </div>
+          <div class="student-row">
+            <div class="student-info">
+              <div class="name">陳大明</div>
+              <div class="sub">國語・閱讀理解</div>
+            </div>
+            <span class="badge badge-green">改善中</span>
+          </div>
+          <div class="stat-cards">
+            <div class="stat-card"><div class="num">24</div><div class="lbl">次測驗</div></div>
+            <div class="stat-card"><div class="num">87%</div><div class="lbl">平均出席</div></div>
+            <div class="stat-card"><div class="num">3</div><div class="lbl">待關注</div></div>
+          </div>
+        </div>
+        <!-- 浮動小卡 2 -->
+        <div class="hero-float-2">
+          <div class="float-label-dark">LINE 通知已發送</div>
+          <div class="float-val-white">王小明家長</div>
+          <div class="float-sub-light">幾何概念測驗結果 · 剛才</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pain Section -->
+  <div class="pain-section">
+    <div class="pain-inner">
+      <h2 class="pain-title">你是否也有這些困擾？</h2>
+      <p class="pain-sub">每位補習班老師都在默默承受這些重複性負擔</p>
+      <div class="pain-grid">
+        <div class="pain-card reveal">
+          <div class="pain-icon">😰</div>
+          <h3>靠記憶追弱點</h3>
+          <p>哪個學生哪個題型一直錯？靠人工彙整太耗時，記憶容量有限。</p>
+        </div>
+        <div class="pain-card reveal">
+          <div class="pain-icon">📋</div>
+          <h3>出題批改很花時間</h3>
+          <p>手工出題、批改、統計成績，一份試卷就耗掉大半天。</p>
+        </div>
+        <div class="pain-card reveal">
+          <div class="pain-icon">📱</div>
+          <h3>家長一直問進度</h3>
+          <p>家長不了解孩子學習狀況，主動發訊詢問，打斷老師備課節奏。</p>
+        </div>
+        <div class="pain-card reveal">
+          <div class="pain-icon">🗂️</div>
+          <h3>教學資產無法累積</h3>
+          <p>題目、影片、備註都散落各處，換老師就要從零開始。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Core Features -->
+  <div class="section reveal">
+    <div class="text-center" style="margin-bottom:52px;">
+      <div class="section-tag">核心功能</div>
+      <h2 class="section-title">三大核心，解決真實痛點</h2>
+      <p class="section-sub">從 AI 弱點分析到家長自動通知，讓教學流程系統化、省時化。</p>
+    </div>
+    <!-- Feature 1 -->
+    <div class="feature-row">
+      <div>
+        <div class="feature-tag"><span class="section-tag">AI 弱點分析</span></div>
+        <h3 class="feature-title">一眼看清誰需要被關注</h3>
+        <p class="feature-desc">每次測驗後系統自動分析，依知識點 × 題型產生錯誤分佈報告。老師不用靠記憶，系統主動提示需要介入的學生。</p>
+        <ul class="feature-list">
+          <li>個人弱點知識點清單，紅點警示系統</li>
+          <li>班級共通弱點自動匯整</li>
+          <li>老師可手動修正、否決 AI 建議</li>
+          <li>學習改善趨勢視覺化追蹤</li>
+        </ul>
+      </div>
+      <div class="feature-visual">
+        <div style="background:white; border-radius:var(--radius-lg); padding:18px; border:1px solid var(--gray-200); box-shadow:0 4px 16px rgba(0,0,0,.06);">
+          <div style="font-size:12px; color:var(--gray-400); font-weight:600; margin-bottom:12px;">三年甲班・數學弱點分析</div>
+          <table class="mini-table">
+            <tr><th>知識點</th><th>正確率</th><th>狀態</th></tr>
+            <tr>
+              <td>幾何概念</td>
+              <td>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <div class="mini-bar-bg" style="flex:1"><div class="mini-bar-fill" style="width:35%"></div></div>
+                  <span class="mini-score warn">35%</span>
+                </div>
+              </td>
+              <td><span class="badge badge-red">需介入</span></td>
+            </tr>
+            <tr>
+              <td>分數乘法</td>
+              <td>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <div class="mini-bar-bg" style="flex:1"><div class="mini-bar-fill" style="width:42%"></div></div>
+                  <span class="mini-score warn">42%</span>
+                </div>
+              </td>
+              <td><span class="badge badge-amber">觀察中</span></td>
+            </tr>
+            <tr>
+              <td>應用題</td>
+              <td>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <div class="mini-bar-bg" style="flex:1"><div class="mini-bar-fill" style="width:68%"></div></div>
+                  <span class="mini-score ok">68%</span>
+                </div>
+              </td>
+              <td><span class="badge badge-green">正常</span></td>
+            </tr>
+            <tr>
+              <td>分數計算</td>
+              <td>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <div class="mini-bar-bg" style="flex:1"><div class="mini-bar-fill" style="width:78%"></div></div>
+                  <span class="mini-score ok">78%</span>
+                </div>
+              </td>
+              <td><span class="badge badge-green">正常</span></td>
+            </tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Feature 2 -->
+    <div class="feature-row reverse">
+      <div>
+        <div class="feature-tag"><span class="section-tag">線上測驗</span></div>
+        <h3 class="feature-title">出題、批改、統計一氣呵成</h3>
+        <p class="feature-desc">選擇題、是非題自動批改，填空、簡答老師快速勾改。題目綁定課綱章節，弱點自動歸因。</p>
+        <ul class="feature-list">
+          <li>選擇、是非、填空、簡答四種題型</li>
+          <li>綁定教科書版本 × 章節 × 知識點</li>
+          <li>客觀題自動批改，成績即時統計</li>
+          <li>支援從題庫匯入出題</li>
+        </ul>
+      </div>
+      <div class="feature-visual">
+        <div style="background:white; border-radius:var(--radius-lg); padding:18px; border:1px solid var(--gray-200); box-shadow:0 4px 16px rgba(0,0,0,.06);">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+            <span style="font-size:12px; color:var(--gray-400); font-weight:600;">三年甲班・數學小考 #12</span>
+            <span class="badge badge-purple">已批改 28/28</span>
+          </div>
+          <div style="background:var(--gray-50); border-radius:var(--radius-md); padding:12px; margin-bottom:10px; border:1px solid var(--gray-200);">
+            <div style="font-size:11px; color:var(--gray-400); margin-bottom:6px;">第 3 題 ・ 選擇題</div>
+            <div style="font-size:13px; color:var(--gray-800); margin-bottom:8px;">3/4 × 2/3 = ?</div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <span style="font-size:12px; background:var(--purple-50); color:var(--purple-600); padding:4px 12px; border-radius:20px; border:1px solid var(--purple-200);">A. 1/2 ✓</span>
+              <span style="font-size:12px; background:var(--gray-100); color:var(--gray-400); padding:4px 12px; border-radius:20px;">B. 5/12</span>
+              <span style="font-size:12px; background:var(--gray-100); color:var(--gray-400); padding:4px 12px; border-radius:20px;">C. 6/12</span>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
+            <div style="text-align:center; background:var(--purple-50); border-radius:var(--radius-md); padding:10px;">
+              <div style="font-size:18px; font-weight:800; color:var(--purple-600);">82</div>
+              <div style="font-size:11px; color:var(--purple-400);">班級均分</div>
+            </div>
+            <div style="text-align:center; background:#FEF9EE; border-radius:var(--radius-md); padding:10px;">
+              <div style="font-size:18px; font-weight:800; color:#D97706;">68%</div>
+              <div style="font-size:11px; color:#D97706; opacity:.7;">題 3 正確率</div>
+            </div>
+            <div style="text-align:center; background:#F0FDF4; border-radius:var(--radius-md); padding:10px;">
+              <div style="font-size:18px; font-weight:800; color:#16A34A;">100%</div>
+              <div style="font-size:11px; color:#16A34A; opacity:.7;">作答率</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Feature 3 -->
+    <div class="feature-row">
+      <div>
+        <div class="feature-tag"><span class="section-tag">LINE 通知</span></div>
+        <h3 class="feature-title">家長自動收到，不用主動問</h3>
+        <p class="feature-desc">測驗完成、老師回覆、課程異動，系統自動推播 LINE。家長即時了解孩子狀況，老師不再被私訊打擾。</p>
+        <ul class="feature-list">
+          <li>測驗結果自動推播給家長</li>
+          <li>老師回覆留言立即通知</li>
+          <li>出缺勤與課程異動即時更新</li>
+          <li>摘要式通知，點擊導回平台查看詳情</li>
+        </ul>
+      </div>
+      <div class="feature-visual">
+        <div class="notif-card">
+          <div class="notif-icon-wrap">📊</div>
+          <div>
+            <div class="notif-title">王小明完成數學測驗</div>
+            <div class="notif-sub">正確率 68%・幾何概念需加強・剛才</div>
+          </div>
+        </div>
+        <div class="notif-card">
+          <div class="notif-icon-wrap">💬</div>
+          <div>
+            <div class="notif-title">老師已回覆您的留言</div>
+            <div class="notif-sub">第 12 題分數乘法解題說明・5 分鐘前</div>
+          </div>
+        </div>
+        <div class="notif-card">
+          <div class="notif-icon-wrap">📅</div>
+          <div>
+            <div class="notif-title">本週班級學習報告已產生</div>
+            <div class="notif-sub">三年甲班・24 位學生・點擊查看</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Roles Section -->
+  <div class="roles-wrap">
+    <div class="roles-inner">
+      <div class="text-center">
+        <div class="section-tag">適合誰用</div>
+        <h2 class="section-title">每個角色，都有專屬功能</h2>
+        <p class="section-sub" style="margin:0 auto;">不論你是老師、行政、家長還是學生，mamaini 都有對應的設計。</p>
+      </div>
+      <div class="role-tabs">
+        <button class="role-tab active" onclick="showRole('teacher', this)">👨‍🏫 老師</button>
+        <button class="role-tab" onclick="showRole('admin', this)">🏫 行政 / 管理者</button>
+        <button class="role-tab" onclick="showRole('parent', this)">👨‍👩‍👧 家長</button>
+        <button class="role-tab" onclick="showRole('student', this)">📚 學生</button>
+      </div>
+      <!-- Teacher -->
+      <div class="role-content active" id="role-teacher">
+        <div>
+          <h3 style="font-size:22px; font-weight:800; color:var(--navy); margin-bottom:6px;">補習班老師</h3>
+          <p style="font-size:14px; color:var(--gray-400); margin-bottom:20px;">教學決策者，系統的核心使用者</p>
+          <div class="role-features">
+            <div class="role-feat-item">
+              <div class="role-feat-icon">📊</div>
+              <div><div class="role-feat-title">班級弱點總覽</div><div class="role-feat-desc">一眼看清哪個學生哪個知識點持續錯誤，紅點警示</div></div>
+            </div>
+            <div class="role-feat-item">
+              <div class="role-feat-icon">✏️</div>
+              <div><div class="role-feat-title">測驗出題與批改</div><div class="role-feat-desc">建立試卷、指派給班級、自動批改客觀題、統計成績</div></div>
+            </div>
+            <div class="role-feat-item">
+              <div class="role-feat-icon">🎬</div>
+              <div><div class="role-feat-title">課程回放管理</div><div class="role-feat-desc">上傳課堂錄影，設定可觀看名單，追蹤觀看進度</div></div>
+            </div>
+            <div class="role-feat-item">
+              <div class="role-feat-icon">💬</div>
+              <div><div class="role-feat-title">師生留言系統</div><div class="role-feat-desc">學生提問自動綁定題目脈絡，回覆後標記「已結案」</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="role-visual-wrap">
+          <div class="hero-card-main" style="box-shadow:0 8px 32px rgba(124,58,237,.12);">
+            <div class="hc-header"><span class="hc-title">本週需關注學生</span><span class="hc-badge">AI 分析</span></div>
+            <div class="student-row"><div class="student-info"><div class="name">王小明</div><div class="sub">數學・幾何概念</div></div><span class="badge badge-red">連續 3 次錯誤</span></div>
+            <div class="student-row"><div class="student-info"><div class="name">李小花</div><div class="sub">數學・分數計算</div></div><span class="badge badge-amber">正確率 42%</span></div>
+            <div class="student-row"><div class="student-info"><div class="name">陳大明</div><div class="sub">國語・閱讀理解</div></div><span class="badge badge-green">改善中</span></div>
+            <div class="stat-cards"><div class="stat-card"><div class="num">24</div><div class="lbl">次測驗</div></div><div class="stat-card"><div class="num">87%</div><div class="lbl">平均出席</div></div><div class="stat-card"><div class="num">3</div><div class="lbl">待關注</div></div></div>
+          </div>
+        </div>
+      </div>
+      <!-- Admin -->
+      <div class="role-content" id="role-admin">
+        <div>
+          <h3 style="font-size:22px; font-weight:800; color:var(--navy); margin-bottom:6px;">行政 / 管理者</h3>
+          <p style="font-size:14px; color:var(--gray-400); margin-bottom:20px;">補習班的營運核心</p>
+          <div class="role-features">
+            <div class="role-feat-item"><div class="role-feat-icon">🏫</div><div><div class="role-feat-title">多班級管理</div><div class="role-feat-desc">建立補習班組織架構、校區、班級、指派老師助教</div></div></div>
+            <div class="role-feat-item"><div class="role-feat-icon">👤</div><div><div class="role-feat-title">帳號統一管理</div><div class="role-feat-desc">學生、老師、家長帳號一手掌管，支援批次操作</div></div></div>
+            <div class="role-feat-item"><div class="role-feat-icon">💳</div><div><div class="role-feat-title">訂閱與帳單</div><div class="role-feat-desc">查看方案狀態、有效學生數、本期費用，線上付款</div></div></div>
+            <div class="role-feat-item"><div class="role-feat-icon">📢</div><div><div class="role-feat-title">公告管理</div><div class="role-feat-desc">發布全補習班公告，透過 LINE 推播通知所有人</div></div></div>
+          </div>
+        </div>
+        <div class="role-visual-wrap">
+          <div style="background:white; border-radius:var(--radius-xl); padding:20px; border:1px solid var(--gray-200); box-shadow:0 8px 32px rgba(0,0,0,.08);">
+            <div style="font-size:12px; color:var(--gray-400); font-weight:600; margin-bottom:14px;">補習班管理儀表板</div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;">
+              <div class="stat-card"><div class="num">142</div><div class="lbl">學生總數</div></div>
+              <div class="stat-card"><div class="num">8</div><div class="lbl">班級數</div></div>
+              <div class="stat-card"><div class="num">5</div><div class="lbl">老師人數</div></div>
+              <div class="stat-card"><div class="num">12</div><div class="lbl">本月未回留言</div></div>
+            </div>
+            <div style="background:var(--purple-50); border-radius:var(--radius-md); padding:12px; border:1px solid var(--purple-200);">
+              <div style="font-size:11px; color:var(--purple-600); font-weight:700; margin-bottom:4px;">訂閱狀態 · 標準方案</div>
+              <div style="font-size:12px; color:var(--gray-500);">有效至 2026/04/29・142 位學生・NT$8,600/月</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Parent -->
+      <div class="role-content" id="role-parent">
+        <div>
+          <h3 style="font-size:22px; font-weight:800; color:var(--navy); margin-bottom:6px;">家長</h3>
+          <p style="font-size:14px; color:var(--gray-400); margin-bottom:20px;">低干擾觀察者，確認孩子沒有被放生</p>
+          <div class="role-features">
+            <div class="role-feat-item"><div class="role-feat-icon">📊</div><div><div class="role-feat-title">查看孩子學習數據</div><div class="role-feat-desc">測驗成績趨勢、AI 弱點分析（唯讀），白話呈現</div></div></div>
+            <div class="role-feat-item"><div class="role-feat-icon">📅</div><div><div class="role-feat-title">出缺勤 × 代請假</div><div class="role-feat-desc">查看出缺勤紀錄，線上代孩子申請請假</div></div></div>
+            <div class="role-feat-item"><div class="role-feat-icon">💬</div><div><div class="role-feat-title">與老師溝通</div><div class="role-feat-desc">透過平台留言，脈絡清晰，歷史可查</div></div></div>
+            <div class="role-feat-item"><div class="role-feat-icon">📲</div><div><div class="role-feat-title">LINE 即時通知</div><div class="role-feat-desc">測驗結果、老師回覆、課程異動自動推播</div></div></div>
+          </div>
+        </div>
+        <div class="role-visual-wrap">
+          <div style="background:var(--navy); border-radius:var(--radius-xl); padding:20px; box-shadow:0 8px 32px rgba(30,27,58,.25);">
+            <div style="font-size:11px; color:rgba(255,255,255,.4); margin-bottom:14px; letter-spacing:.5px;">LINE 通知預覽</div>
+            <div style="background:rgba(255,255,255,.1); border-radius:var(--radius-lg); padding:14px; margin-bottom:10px;">
+              <div style="font-size:10px; color:rgba(255,255,255,.4); margin-bottom:6px;">媽媽愛你平台</div>
+              <div style="font-size:13px; color:white; line-height:1.6;">王小明完成數學測驗，正確率 68%，幾何概念需加強。</div>
+              <div style="background:var(--purple-500); border-radius:20px; display:inline-block; padding:5px 14px; font-size:11px; color:white; margin-top:8px;">查看詳細報告</div>
+            </div>
+            <div style="background:rgba(255,255,255,.06); border-left:3px solid var(--purple-400); border-radius:0 var(--radius-md) var(--radius-md) 0; padding:10px 12px;">
+              <div style="font-size:12px; color:white; font-weight:600;">老師已回覆您的留言</div>
+              <div style="font-size:11px; color:rgba(255,255,255,.4); margin-top:2px;">第 12 題：分數乘法解題說明</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Student -->
+      <div class="role-content" id="role-student">
+        <div>
+          <h3 style="font-size:22px; font-weight:800; color:var(--navy); margin-bottom:6px;">學生</h3>
+          <p style="font-size:14px; color:var(--gray-400); margin-bottom:20px;">主要使用者，系統引導的學習者</p>
+          <div class="role-features">
+            <div class="role-feat-item"><div class="role-feat-icon">📝</div><div><div class="role-feat-title">線上測驗作答</div><div class="role-feat-desc">作答後立即知道客觀題對錯，填空簡答等老師批改</div></div></div>
+            <div class="role-feat-item"><div class="role-feat-icon">📊</div><div><div class="role-feat-title">個人弱點分析</div><div class="role-feat-desc">系統告訴你哪個知識點還沒搞懂，不再茫然複習</div></div></div>
+            <div class="role-feat-item"><div class="role-feat-icon">🎬</div><div><div class="role-feat-title">課程回放補課</div><div class="role-feat-desc">老師上傳的課堂錄影隨時回看，缺課不落後</div></div></div>
+            <div class="role-feat-item"><div class="role-feat-icon">💬</div><div><div class="role-feat-title">針對題目提問</div><div class="role-feat-desc">對某道題直接發問，脈絡清楚，不怕問錯</div></div></div>
+          </div>
+        </div>
+        <div class="role-visual-wrap">
+          <div style="background:white; border-radius:var(--radius-xl); padding:20px; border:1px solid var(--gray-200); box-shadow:0 8px 32px rgba(0,0,0,.08);">
+            <div style="font-size:12px; color:var(--gray-400); font-weight:600; margin-bottom:14px;">我的學習狀況</div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;">
+              <div class="stat-card"><div class="num">12</div><div class="lbl">次測驗</div></div>
+              <div class="stat-card"><div class="num">71%</div><div class="lbl">平均正確率</div></div>
+            </div>
+            <div style="font-size:11px; color:var(--gray-400); font-weight:600; margin-bottom:10px;">需要加強的知識點</div>
+            <div style="background:#FEF2F2; border-radius:var(--radius-md); padding:10px 14px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:13px; color:#DC2626; font-weight:600;">幾何概念</span>
+              <span class="badge badge-red">正確率 35%</span>
+            </div>
+            <div style="background:#FFFBEB; border-radius:var(--radius-md); padding:10px 14px; display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:13px; color:#D97706; font-weight:600;">分數計算</span>
+              <span class="badge badge-amber">正確率 52%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pricing preview -->
+  <div class="section reveal">
+    <div class="text-center" style="margin-bottom:40px;">
+      <div class="section-tag">Beta 早鳥優惠</div>
+      <h2 class="section-title">前 3 個月 <span>完全免費</span></h2>
+      <p class="section-sub">正式上線後前 3 個月，所有方案完全免費。名額有限，立即申請。</p>
+    </div>
+    <div class="pricing-cards" style="max-width:900px; margin:0 auto;">
+      <div class="pricing-card">
+        <div class="plan-name">個人教師方案</div>
+        <div class="plan-price">NT$990 <span>/ 月</span></div>
+        <div class="plan-desc">最多 30 位學生，固定費用無超量</div>
+        <button class="plan-cta plan-cta-ghost" onclick="showPage('pricing')">查看詳情</button>
+      </div>
+      <div class="pricing-card featured">
+        <div class="pricing-badge">★ 最受歡迎</div>
+        <div class="plan-name">標準補習班方案</div>
+        <div class="plan-price">NT$2,000 <span>/ 月起</span></div>
+        <div class="plan-desc">含 30 位學生，超量 NT$50/人</div>
+        <button class="plan-cta plan-cta-pri" onclick="showPage('pricing')">立即試用 →</button>
+      </div>
+      <div class="pricing-card">
+        <div class="plan-name">企業鏈店方案</div>
+        <div class="plan-price" style="font-size:28px;">洽談報價</div>
+        <div class="plan-desc">多校區、大型補習班、客製需求</div>
+        <button class="plan-cta plan-cta-ghost" onclick="showPage('contact')">聯絡我們</button>
+      </div>
+    </div>
+    <div style="text-align:center; margin-top:24px;">
+      <button class="btn-outline-large" onclick="showPage('pricing')">查看完整方案比較 →</button>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <div class="logo">媽媽愛你 mamaini</div>
+          <p>台灣補習班 AI 教學管理平台<br>讓每位學生的弱點都被看見</p>
+        </div>
+        <div class="footer-col">
+          <h4>產品</h4>
+          <ul>
+            <li onclick="showPage('features')">功能介紹</li>
+            <li onclick="showPage('pricing')">方案定價</li>
+            <li onclick="showPage('pricing')">購買流程</li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>服務</h4>
+          <ul>
+            <li onclick="showPage('about')">關於平台</li>
+            <li onclick="showPage('contact')">聯絡我們</li>
+            <li onclick="showPage('login')">登入系統</li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>法規</h4>
+          <ul>
+            <li onclick="showPage('legal')">服務條款</li>
+            <li onclick="showPage('legal')">隱私政策</li>
+            <li onclick="showPage('legal')">個資保護說明</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div class="copy">© 2026 mamaini.com.tw · All rights reserved</div>
+        <div class="footer-yingying">
+          <span>A brand under</span>
+          <span style="color:rgba(255,255,255,.7); font-weight:700; letter-spacing:.5px;">YINGYING AURORA</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+</div><!-- /page-home -->
+
+
+<!-- ═══════════════════════════════════════
+     PAGE: FEATURES
+════════════════════════════════════════ -->
+<div class="page" id="page-features">
+  <div class="page-hero">
+    <div class="page-hero-inner">
+      <div class="section-tag">功能介紹</div>
+      <h1>完整功能，解決補習班真實需求</h1>
+      <p>從 AI 弱點分析、線上測驗、課程回放，到 LINE 通知、出缺勤管理，一個平台搞定。</p>
+    </div>
+  </div>
+  <div class="section">
+    <div class="text-center" style="margin-bottom:40px;">
+      <h2 class="section-title">依角色瀏覽功能</h2>
+    </div>
+    <div class="role-tabs">
+      <button class="role-tab active" onclick="showRole2('t2', this)">👨‍🏫 老師</button>
+      <button class="role-tab" onclick="showRole2('a2', this)">🏫 行政</button>
+      <button class="role-tab" onclick="showRole2('p2', this)">👨‍👩‍👧 家長</button>
+      <button class="role-tab" onclick="showRole2('s2', this)">📚 學生</button>
+    </div>
+    <!-- Teacher features detail -->
+    <div class="role-content2 active" id="role2-t2">
+      <div class="grid-2" style="gap:16px; margin-top:24px;">
+        <div class="card"><div class="card-icon">📊</div><h3 style="font-size:15px;font-weight:700;color:var(--navy);margin-bottom:8px;">班級弱點總覽</h3><p style="font-size:13px;color:var(--gray-500);">一眼看清每位學生的知識點弱點，AI 主動標示本週最需關注的學生，紅點警示不漏接。</p></div>
+        <div class="card"><div class="card-icon">🤖</div><h3 style="font-size:15px;font-weight:700;color:var(--navy);margin-bottom:8px;">AI 弱點分析<span class="badge badge-purple" style="margin-left:8px;">Phase 1</span></h3><p style="font-size:13px;color:var(--gray-500);">每次測驗後自動計算知識點 × 題型錯誤分佈，老師可修正、否決 AI 建議。</p></div>
+        <div class="card"><div class="card-icon">✏️</div><h3 style="font-size:15px;font-weight:700;color:var(--navy);margin-bottom:8px;">測驗出題與批改</h3><p style="font-size:13px;color:var(--gray-500);">建立試卷、指派班級，選擇/是非自動批改，填空/簡答快速勾改，成績即時統計。</p></div>
+        <div class="card"><div class="card-icon">📝</div><h3 style="font-size:15px;font-weight:700;color:var(--navy);margin-bottom:8px;">成績管理</h3><p style="font-size:13px;color:var(--gray-500);">個人成績、班級分佈、答錯率趨勢，一站式成績管理，支援匯出。</p></div>
+        <div class="card"><div class="card-icon">🎬</div><h3 style="font-size:15px;font-weight:700;color:var(--navy);margin-bottom:8px;">課程回放管理</h3><p style="font-size:13px;color:var(--gray-500);">上傳課堂錄影，設定可觀看名單（缺課/補課），追蹤每位學生的觀看進度。</p></div>
+        <div class="card"><div class="card-icon">💬</div><h3 style="font-size:15px;font-weight:700;color:var(--navy);margin-bottom:8px;">師生留言系統</h3><p style="font-size:13px;color:var(--gray-500);">學生提問自動綁定題目脈絡，老師回覆後標記「已結案」，不漏接、有歷史。</p></div>
+        <div class="card"><div class="card-icon">📅</div><h3 style="font-size:15px;font-weight:700;color:var(--navy);margin-bottom:8px;">出缺勤管理</h3><p style="font-size:13px;color:var(--gray-500);">批次點名或個別記錄，請假申請系統化審核，補課安排一目了然。</p></div>
+        <div class="card" style="background:var(--purple-50); border-color:var(--purple-200);"><div class="card-icon" style="background:var(--purple-100);">🔮</div><h3 style="font-size:15px;font-weight:700;color:var(--purple-700);margin-bottom:8px;">AI 命題輔助 <span class="badge badge-purple">Phase 2</span></h3><p style="font-size:13px;color:var(--purple-400);">依課綱章節自動生成題目建議，老師審核後才能使用，即將推出。</p></div>
+      </div>
+    </div>
+    <!-- Admin -->
+    <div class="role-content2" id="role2-a2" style="display:none;">
+      <div class="grid-2" style="gap:16px; margin-top:24px;">
+        <div class="card"><div class="card-icon">🏫</div><h3 style="font-size:15px;font-weight:700;color:var(--navy);margin-bottom:8px;">多班級管理</h3><p style="font-size:13px;color:var(--gray-500);">建立補習班組織架構、設定校區班級，靈活指派老師助教。</p></div>
+        <div class="card"><div class="card-icon">👤</div><h3 style="font-size:15px;font-weight:700;color:var(--navy);margin-bottom:8px;">帳號統一管理</h3><p style="font-size:13px;color:var(--gray-500);">學生、老師、助教、家長帳號一手掌管，支援批次匯入與角色設定。</p></div>
+        <div class="card"><div class="card-icon">💳</div><h3 style="font-size:15px;font-weight:700;color:var(--navy);margin-bottom:8px;">訂閱與帳單</h3><p style="font-size:13px;color:var(--gray-500);">查看目前方案、有效學生數、本期預估費用，線上透過綠界付款。</p></div>
+        <div class="card"><div class="card-icon">📢</div><h3 style="font-size:15px;font-weight:700;color:var(--navy);margin-bottom:8px;">公告管理</h3><p style="font-size:13px;color:var(--gray-500);">發布全補習班公告，選擇性透過 LINE 推播通知所有成員。</p></div>
+      </div>
+    </div>
+    <!-- Parent -->
+    <div class="role-content2" id="role2-p2" style="display:none;">
+      <div class="grid-2" style="gap:16px; margin-top:24px;">
+        <div class="card"><div class="card-icon">📊</div><h3 style="font-size:15px;font-weight:700;color:var(--navy);margin-bottom:8px;">孩子學習數據</h3><p style="font-size:13px;color:var(--gray-500);">測驗成績趨勢、AI 弱點分析（唯讀），用白話呈現孩子的學習狀況。</p></div>
+        <div class="card"><div class="card-icon">📅</div><h3 style="font-size:15px;font-weight:700;color:var(--navy);margin-bottom:8px;">出缺勤 × 代請假</h3><p style="font-size:13px;color:var(--gray-500);">查看孩子出缺勤紀錄，線上代孩子申請請假，老師審核後即時通知。</p></div>
+        <div class="card"><div class="card-icon">💬</div><h3 style="font-size:15px;font-weight:700;color:var(--navy);margin-bottom:8px;">與老師溝通</h3><p style="font-size:13px;color:var(--gray-500);">透過平台留言，脈絡清晰、歷史可查，不用打擾老師的私人 LINE。</p></div>
+        <div class="card"><div class="card-icon">📲</div><h3 style="font-size:15px;font-weight:700;color:var(--navy);margin-bottom:8px;">LINE 即時通知</h3><p style="font-size:13px;color:var(--gray-500);">測驗結果、老師回覆、課程異動，系統自動推播，不用主動追問。</p></div>
+      </div>
+    </div>
+    <!-- Student -->
+    <div class="role-content2" id="role2-s2" style="display:none;">
+      <div class="grid-2" style="gap:16px; margin-top:24px;">
+        <div class="card"><div class="card-icon">📝</div><h3 style="font-size:15px;font-weight:700;color:var(--navy);margin-bottom:8px;">線上測驗作答</h3><p style="font-size:13px;color:var(--gray-500);">作答後立即顯示客觀題對錯，填空簡答等老師批改，成績回報。</p></div>
+        <div class="card"><div class="card-icon">📊</div><h3 style="font-size:15px;font-weight:700;color:var(--navy);margin-bottom:8px;">個人弱點分析</h3><p style="font-size:13px;color:var(--gray-500);">系統告訴你哪個知識點還沒搞懂，有目標地複習，不茫然。</p></div>
+        <div class="card"><div class="card-icon">🎬</div><h3 style="font-size:15px;font-weight:700;color:var(--navy);margin-bottom:8px;">課程回放補課</h3><p style="font-size:13px;color:var(--gray-500);">缺課或想複習，隨時回看老師上傳的課堂錄影，不落後進度。</p></div>
+        <div class="card"><div class="card-icon">💬</div><h3 style="font-size:15px;font-weight:700;color:var(--navy);margin-bottom:8px;">針對題目提問</h3><p style="font-size:13px;color:var(--gray-500);">對某道題直接發問，問題有脈絡，老師一眼就懂你的困惑在哪。</p></div>
+      </div>
+    </div>
+
+    <div style="text-align:center; margin-top:48px;">
+      <button class="btn-primary btn-large" onclick="showPage('tenant-register-form')">立即免費試用 →</button>
+    </div>
+  </div>
+  <footer class="footer"><div class="footer-inner"><div class="footer-bottom"><div class="copy">© 2026 mamaini.com.tw</div><div class="footer-links" style="display:flex;gap:16px;font-size:12px;"><a href="/terms.html" style="color:rgba(255,255,255,.6);">服務條款</a><a href="/privacy.html" style="color:rgba(255,255,255,.6);">隱私政策</a><span onclick="showPage('contact')" style="cursor:pointer;color:rgba(255,255,255,.6);">聯絡我們</span></div><div class="footer-yingying"><span>A brand under</span><span style="color:rgba(255,255,255,.7);font-weight:700;">YINGYING AURORA</span></div></div></div></footer>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     PAGE: PRICING
+════════════════════════════════════════ -->
+<div class="page" id="page-pricing">
+  <div class="page-hero">
+    <div class="page-hero-inner">
+      <div class="section-tag">方案定價</div>
+      <h1>簡單透明的定價</h1>
+      <p>所有方案 30 天免費試用。Beta 期間上線後前 3 個月完全免費，名額有限。</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <!-- Beta Banner -->
+    <div style="background:linear-gradient(135deg,var(--navy),#2D2A50); border-radius:var(--radius-xl); padding:28px 36px; display:flex; align-items:center; justify-content:space-between; margin-bottom:48px; flex-wrap:wrap; gap:16px;">
+      <div>
+        <div style="font-size:14px; font-weight:700; color:white; margin-bottom:4px;">🎉 Beta 早鳥優惠進行中</div>
+        <div style="font-size:13px; color:rgba(255,255,255,.6);">上線後前 3 個月完全免費 · 無需信用卡 · 完整功能體驗</div>
+      </div>
+      <button class="btn-primary btn-large" onclick="showPage('tenant-register-form')">立即申請 Beta →</button>
+    </div>
+
+    <!-- Toggle -->
+    <div style="text-align:center; margin-bottom:40px;">
+      <div class="pricing-toggle">
+        <button class="p-toggle-btn active" id="tog-biz" onclick="togglePricing('biz')">補習班方案</button>
+        <button class="p-toggle-btn" id="tog-stu" onclick="togglePricing('stu')">獨立學生方案</button>
+      </div>
+    </div>
+
+    <!-- 補習班方案 -->
+    <div id="pricing-biz">
+      <div class="pricing-cards">
+        <div class="pricing-card">
+          <div class="plan-name">個人教師方案</div>
+          <div class="plan-price">NT$990 <span>/ 月</span></div>
+          <div class="plan-desc">最多 30 位學生（固定上限）<br>適合個人家教或小型班</div>
+          <hr class="plan-divider">
+          <ul class="plan-features">
+            <li><span class="check">✓</span> 線上測驗 × 自動批改</li>
+            <li><span class="check">✓</span> AI 弱點分析</li>
+            <li><span class="check">✓</span> 課程回放影片</li>
+            <li><span class="check">✓</span> 師生留言系統</li>
+            <li><span class="check">✓</span> LINE 通知推播</li>
+            <li><span class="check">✓</span> 家長帳號</li>
+            <li><span class="cross">✗</span> <span style="color:var(--gray-400)">助教帳號</span></li>
+            <li><span class="cross">✗</span> <span style="color:var(--gray-400)">出缺勤管理</span></li>
+            <li><span class="cross">✗</span> <span style="color:var(--gray-400)">多班級管理</span></li>
+          </ul>
+          <button class="plan-cta plan-cta-ghost" onclick="showPage('register')">申請試用</button>
+        </div>
+
+        <div class="pricing-card featured">
+          <div class="pricing-badge">★ 最受歡迎</div>
+          <div class="plan-name">標準補習班方案</div>
+          <div class="plan-price">NT$1,990 <span>/ 月起</span></div>
+          <div class="plan-desc">含 30 位學生<br>超量 +NT$30 / 人 / 月</div>
+          <div style="background:var(--purple-50); border-radius:var(--radius-md); padding:10px 14px; margin-bottom:16px; font-size:12px; color:var(--purple-600);">
+            試算：40 位學生 = NT$1,990 + 10×$30 = <strong>NT$2,290</strong>
+          </div>
+          <hr class="plan-divider">
+          <ul class="plan-features">
+            <li><span class="check">✓</span> 個人教師方案全部功能</li>
+            <li><span class="check">✓</span> 學生人數無上限</li>
+            <li><span class="check">✓</span> 多班級管理</li>
+            <li><span class="check">✓</span> 助教帳號</li>
+            <li><span class="check">✓</span> 出缺勤管理</li>
+            <li><span class="check">✓</span> 公告管理</li>
+          </ul>
+          <button class="plan-cta plan-cta-pri" onclick="showPage('tenant-register-form')">立即免費試用 →</button>
+        </div>
+
+        <div class="pricing-card">
+          <div class="plan-name">企業鏈店方案</div>
+          <div class="plan-price" style="font-size:28px;">洽談報價</div>
+          <div class="plan-desc">多校區 / 大型補習班<br>客製化需求</div>
+          <hr class="plan-divider">
+          <ul class="plan-features">
+            <li><span class="check">✓</span> 標準方案全部功能</li>
+            <li><span class="check">✓</span> 跨校區統一管理</li>
+            <li><span class="check">✓</span> 客製化報表需求</li>
+            <li><span class="check">✓</span> 專屬客戶成功支援</li>
+            <li><span class="check">✓</span> SLA 服務協議</li>
+          </ul>
+          <button class="plan-cta plan-cta-ghost" onclick="showPage('contact')">聯絡我們洽談</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 學生方案 -->
+    <div id="pricing-stu" style="display:none;">
+      <div class="pricing-cards" style="max-width:680px; margin:0 auto; grid-template-columns:1fr 1fr;">
+        <div class="pricing-card">
+          <div class="plan-name">學生月訂閱</div>
+          <div class="plan-price">NT$299 <span>/ 月</span></div>
+          <div class="plan-desc">不屬於任何補習班的獨立學生</div>
+          <hr class="plan-divider">
+          <ul class="plan-features">
+            <li><span class="check">✓</span> AI 弱點分析</li>
+            <li><span class="check">✓</span> 題庫練習</li>
+            <li><span class="check">✓</span> 錯題複習</li>
+          </ul>
+          <button class="plan-cta plan-cta-ghost" onclick="showPage('contact')">立即訂閱</button>
+        </div>
+        <div class="pricing-card featured">
+          <div class="pricing-badge">省 NT$1,098</div>
+          <div class="plan-name">學生年訂閱</div>
+          <div class="plan-price">NT$2,490 <span>/ 年</span></div>
+          <div class="plan-desc">約 NT$207/月，比月訂省 30%</div>
+          <hr class="plan-divider">
+          <ul class="plan-features">
+            <li><span class="check">✓</span> AI 弱點分析</li>
+            <li><span class="check">✓</span> 題庫練習</li>
+            <li><span class="check">✓</span> 錯題複習</li>
+            <li><span class="check">✓</span> 年度學習報告</li>
+          </ul>
+          <button class="plan-cta plan-cta-pri" onclick="showPage('contact')">立即訂閱 →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="pricing-note">所有方案 30 天免費試用・無需信用卡・隨時可取消</div>
+
+    <!-- 比較表 -->
+    <div style="margin-top:56px;">
+      <h3 style="font-size:22px; font-weight:800; color:var(--navy); margin-bottom:20px; text-align:center;">方案功能完整比較</h3>
+      <table class="price-compare-table">
+        <tr><th>功能</th><th>個人教師</th><th>標準補習班</th><th>企業鏈店</th></tr>
+        <tr><td>線上測驗 × 自動批改</td><td class="check-y">✓</td><td class="check-y">✓</td><td class="check-y">✓</td></tr>
+        <tr><td>AI 弱點分析</td><td class="check-y">✓</td><td class="check-y">✓</td><td class="check-y">✓</td></tr>
+        <tr><td>課程回放影片</td><td class="check-y">✓</td><td class="check-y">✓</td><td class="check-y">✓</td></tr>
+        <tr><td>師生留言系統</td><td class="check-y">✓</td><td class="check-y">✓</td><td class="check-y">✓</td></tr>
+        <tr><td>LINE 通知推播</td><td class="check-y">✓</td><td class="check-y">✓</td><td class="check-y">✓</td></tr>
+        <tr><td>家長帳號</td><td class="check-y">✓</td><td class="check-y">✓</td><td class="check-y">✓</td></tr>
+        <tr><td>助教帳號</td><td class="check-n">✗</td><td class="check-y">✓</td><td class="check-y">✓</td></tr>
+        <tr><td>多班級管理</td><td class="check-n">✗</td><td class="check-y">✓</td><td class="check-y">✓</td></tr>
+        <tr><td>出缺勤管理</td><td class="check-n">✗</td><td class="check-y">✓</td><td class="check-y">✓</td></tr>
+        <tr><td>跨校區管理</td><td class="check-n">✗</td><td class="check-n">✗</td><td class="check-y">✓</td></tr>
+        <tr><td>學生人數上限</td><td>30（固定）</td><td>無上限（超量計費）</td><td>無上限（洽談）</td></tr>
+      </table>
+    </div>
+
+    <!-- FAQ -->
+    <div style="margin-top:64px;">
+      <h3 style="font-size:22px; font-weight:800; color:var(--navy); margin-bottom:24px; text-align:center;">常見問題</h3>
+      <div class="faq-list">
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)">試用期結束後會自動扣款嗎？<span class="faq-arrow">▼</span></div>
+          <div class="faq-a">不會。試用期（30 天）結束後系統會通知您，您主動選擇方案並付款後才開始計費。不付款則自動暫停，資料保留 7 天。</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)">學生人數如何計算？<span class="faq-arrow">▼</span></div>
+          <div class="faq-a">以帳單日當天，狀態為「有效」的學生帳號數量計算。暫停或刪除的帳號不計入。</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)">可以中途升級方案嗎？<span class="faq-arrow">▼</span></div>
+          <div class="faq-a">可以，聯絡我們即可調整。升級後的費用依新方案從下個計費週期起算。</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)">付款方式有哪些？<span class="faq-arrow">▼</span></div>
+          <div class="faq-a">目前透過綠界（ECPay）支援信用卡付款。ATM 轉帳功能規劃中，即將推出。</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)">資料安全嗎？存放在哪裡？<span class="faq-arrow">▼</span></div>
+          <div class="faq-a">資料存放於台灣 GCP 彰化機房，符合個人資料保護法，多租戶架構確保各補習班資料完全隔離。學生資料不對外流通、不用於廣告。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer"><div class="footer-inner"><div class="footer-bottom"><div class="copy">© 2026 mamaini.com.tw</div><div class="footer-links" style="display:flex;gap:16px;font-size:12px;"><a href="/terms.html" style="color:rgba(255,255,255,.6);">服務條款</a><a href="/privacy.html" style="color:rgba(255,255,255,.6);">隱私政策</a><span onclick="showPage('contact')" style="cursor:pointer;color:rgba(255,255,255,.6);">聯絡我們</span></div><div class="footer-yingying"><span>A brand under</span><span style="color:rgba(255,255,255,.7);font-weight:700;">YINGYING AURORA</span></div></div></div></footer>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     PAGE: ABOUT
+════════════════════════════════════════ -->
+<div class="page" id="page-about">
+  <div class="about-hero">
+    <div style="max-width:1100px; margin:0 auto;">
+      <div class="section-tag" style="background:rgba(255,255,255,.1); color:rgba(255,255,255,.8); border-color:rgba(255,255,255,.2);">關於我們</div>
+      <h1>為台灣補習班而生</h1>
+      <p>一個相信「每位學生的弱點都值得被看見」的教育科技平台</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="grid-2" style="gap:48px; align-items:center; margin-bottom:64px;">
+      <div>
+        <div class="section-tag">品牌故事</div>
+        <h2 class="section-title">為什麼叫「媽媽愛你」</h2>
+        <p style="font-size:15px; color:var(--gray-500); line-height:1.9; margin-bottom:16px;">補習班老師就像是孩子在學校外的另一位守護者，他們用心觀察、記住每位學生的狀況，但人的記憶和注意力是有限的。</p>
+        <p style="font-size:15px; color:var(--gray-500); line-height:1.9;">mamaini 的使命是讓系統記住老師記不住的事，讓每位學生的弱點都被追蹤、每個問題都被回應，不讓任何孩子被遺漏。</p>
+      </div>
+      <div style="background:linear-gradient(135deg, var(--purple-50), #FFF0F8); border-radius:var(--radius-xl); padding:40px; text-align:center; border:1px solid var(--purple-100);">
+        <div style="font-size:48px; margin-bottom:16px;">🎯</div>
+        <div style="font-size:18px; font-weight:800; color:var(--navy); margin-bottom:8px;">我們的使命</div>
+        <div style="font-size:15px; color:var(--gray-500); line-height:1.8;">讓每位學生的弱點都被看見，<br>讓每位老師的時間都用在刀口上</div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:64px;">
+      <h3 style="font-size:24px; font-weight:800; color:var(--navy); margin-bottom:28px; text-align:center;">設計核心原則</h3>
+      <div class="values-grid">
+        <div class="value-card"><div class="v-icon">👨‍🏫</div><h3>老師為中心</h3><p>所有 AI 產出皆可被老師檢視、修正、否決。系統降低認知負擔，不增加操作負擔。</p></div>
+        <div class="value-card"><div class="v-icon">🗂️</div><h3>學習歷程結構化</h3><p>所有資料以「可追蹤脈絡」方式保存，教學資產不因換老師而消失。</p></div>
+        <div class="value-card"><div class="v-icon">🔒</div><h3>台灣本地，個資安全</h3><p>資料存於台灣 GCP 彰化機房，符合個人資料保護法，學生資料不對外流通。</p></div>
+      </div>
+    </div>
+
+    <div>
+      <h3 style="font-size:24px; font-weight:800; color:var(--navy); margin-bottom:32px; text-align:center;">產品路線圖</h3>
+      <div class="roadmap">
+        <div class="roadmap-item done">
+          <div class="roadmap-dot"></div>
+          <div class="roadmap-phase">Phase 1・現在</div>
+          <div class="roadmap-title">核心教學管理</div>
+          <div class="roadmap-items">線上測驗 × 批改<br>AI 弱點分析<br>課程回放<br>師生留言<br>LINE 通知</div>
+        </div>
+        <div class="roadmap-item active">
+          <div class="roadmap-dot"></div>
+          <div class="roadmap-phase">Phase 2・即將</div>
+          <div class="roadmap-title">AI 輔助教學</div>
+          <div class="roadmap-items">AI 命題輔助<br>AI 解題說明生成<br>深度弱點模式分析<br>班級共通弱點提示</div>
+        </div>
+        <div class="roadmap-item">
+          <div class="roadmap-dot"></div>
+          <div class="roadmap-phase">Phase 3・未來</div>
+          <div class="roadmap-title">個人化學習</div>
+          <div class="roadmap-items">AI 個人學習助理<br>一對一家教媒合<br>影片學習區<br>間隔複習系統</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="background:linear-gradient(135deg, var(--navy), #2D2A50); padding:64px 40px; text-align:center;">
+    <div style="max-width:600px; margin:0 auto;">
+      <div style="font-size:13px; color:rgba(255,255,255,.4); letter-spacing:1px; text-transform:uppercase; margin-bottom:12px;">母公司</div>
+      <div style="font-size:28px; font-weight:800; color:white; letter-spacing:2px; margin-bottom:8px;">YINGYING AURORA</div>
+      <div style="font-size:14px; color:rgba(255,255,255,.5);">mamaini 媽媽愛你 是 YINGYING AURORA 旗下的教育科技品牌</div>
+    </div>
+  </div>
+
+  <footer class="footer"><div class="footer-inner"><div class="footer-bottom"><div class="copy">© 2026 mamaini.com.tw</div><div class="footer-links" style="display:flex;gap:16px;font-size:12px;"><a href="/terms.html" style="color:rgba(255,255,255,.6);">服務條款</a><a href="/privacy.html" style="color:rgba(255,255,255,.6);">隱私政策</a><span onclick="showPage('contact')" style="cursor:pointer;color:rgba(255,255,255,.6);">聯絡我們</span></div><div class="footer-yingying"><span>A brand under</span><span style="color:rgba(255,255,255,.7);font-weight:700;">YINGYING AURORA</span></div></div></div></footer>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     PAGE: LEGAL
+════════════════════════════════════════ -->
+<div class="page" id="page-legal">
+  <div class="legal-wrap">
+    <h1 style="font-size:30px; font-weight:800; color:var(--navy); margin-bottom:6px;">政策條款</h1>
+    <p class="legal-update">最後更新：2026 年 3 月 29 日</p>
+    <div class="legal-tabs">
+      <button class="legal-tab active" onclick="showLegal('tos', this)">服務條款</button>
+      <button class="legal-tab" onclick="showLegal('privacy', this)">隱私政策</button>
+      <button class="legal-tab" onclick="showLegal('pdpa', this)">個資保護說明</button>
+    </div>
+
+    <div class="legal-content active" id="legal-tos">
+      <h2>第一條　總則</h2>
+      <p>本服務條款規範使用者使用 mamaini 教學管理平台服務時的權利義務關係。當您完成帳號註冊並勾選同意時，即表示您已詳閱並同意本條款。若您為未滿十八歲之未成年人，應於法定代理人同意後方可使用本服務。</p>
+      <h2>第二條　服務內容</h2>
+      <p>本平台提供以下功能（依使用者角色提供對應權限範圍內之功能）：</p>
+      <ul>
+        <li>線上測驗建立與作答，系統自動批改客觀題並記錄作答結果</li>
+        <li>AI 弱點分析：基於學生作答資料，分析知識點與題型的錯誤比例</li>
+        <li>錯題複習與課程回放管理</li>
+        <li>師生留言溝通系統（有脈絡的提問功能）</li>
+        <li>出缺勤與請假管理</li>
+        <li>站內通知中心及 LINE 推播通知（需另行綁定 LINE 帳號）</li>
+      </ul>
+      <h2>第三條　帳號管理</h2>
+      <p>使用者需提供真實、正確的個人資料進行註冊。帳號安全由使用者自行負責，不得提供帳號予第三人使用。角色指派由本機構行政人員設定，使用者不得自行變更角色。</p>
+      <h2>第四條　未成年人使用規範</h2>
+      <p>本服務的主要使用者包含未滿十八歲的學生。未成年學生的帳號註冊需經法定代理人同意。進階功能（AI 弱點分析、LINE 帳號綁定）的啟用需另行取得法定代理人的明確同意。</p>
+      <h2>第五條　使用規範</h2>
+      <p>使用者不得冒用帳號、干擾系統、未授權散布題庫內容、上傳不當內容，或以自動化程式大量存取本服務。</p>
+      <h2>第六條　智慧財產權</h2>
+      <p>本平台系統軟體、介面設計之智慧財產權歸本機構所有。老師上傳或建立的題目、課程回放影片之著作權仍歸原創作者所有，本機構取得在本服務範圍內使用的非專屬授權。</p>
+      <h2>第七條　條款修訂</h2>
+      <p>本機構保留修訂本條款的權利。修訂後將於平台公告，並以系統通知告知您。若您於修訂後繼續使用本服務，即表示同意修訂後之條款。</p>
+      <p style="font-size:12px; color:var(--gray-400); border:1px solid var(--gray-200); border-radius:var(--radius-md); padding:12px; margin-top:24px;">⚠️ 本條款為 PM 草案，建議上線前由律師審閱定稿，特別是責任限制、智慧財產權歸屬等部分。</p>
+    </div>
+
+    <div class="legal-content" id="legal-privacy">
+      <h2>蒐集的個人資料</h2>
+      <p>我們蒐集以下類型的個人資料，以提供平台服務：</p>
+      <ul>
+        <li>帳號資料：姓名、電子郵件地址、密碼（加密儲存）</li>
+        <li>學習資料：作答紀錄、測驗成績、弱點分析結果</li>
+        <li>通訊資料：LINE 帳號（選用，需主動綁定）</li>
+        <li>操作記錄：登入時間、功能使用紀錄（用於系統安全與除錯）</li>
+      </ul>
+      <h2>資料使用目的</h2>
+      <ul>
+        <li>提供教學管理平台服務（主要目的）</li>
+        <li>AI 弱點分析計算（使用作答資料，不外傳）</li>
+        <li>LINE 通知推播（需用戶主動綁定並授權）</li>
+        <li>系統安全監控與錯誤追蹤</li>
+      </ul>
+      <h2>資料保留期限</h2>
+      <p>帳號存續期間持續保留。帳號刪除後，資料進入 30 天軟刪除期（可復原）。30 天後永久刪除，不可復原。</p>
+      <h2>您的個資權利</h2>
+      <p>依《個人資料保護法》，您享有以下權利：查詢、閱覽、複製、補充或更正、停止蒐集/處理/利用、刪除。如需行使上述權利，請聯繫 <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="d3bbb6bfbfbc93beb2beb2babdbafdb0bcbefda7a4">[email&#160;protected]</a>。</p>
+      <h2>資料儲存位置</h2>
+      <p>所有資料存放於台灣 GCP 彰化資料中心，不傳輸至境外。系統採多租戶架構，各補習班資料完全隔離。</p>
+    </div>
+
+    <div class="legal-content" id="legal-pdpa">
+      <h2>學生個資特別保護措施</h2>
+      <p>本平台的主要使用者包含未成年學生，我們對學生個資採取以下特別保護措施：</p>
+      <ul>
+        <li>學生資料不對外公開，不用於廣告</li>
+        <li>老師的教學備註對家長完全不可見（PR1 規則）</li>
+        <li>未發布的試卷、草稿公告對家長不可見（PR3 規則）</li>
+        <li>家長只能查看「已對外發布」的資料</li>
+        <li>學生個人弱點分析結果不對班級其他學生顯示（不公開比較）</li>
+      </ul>
+      <h2>法規遵循</h2>
+      <p>本平台遵循以下法規要求：</p>
+      <ul>
+        <li>《個人資料保護法》（民國 99 年制定，歷次修正）</li>
+        <li>《短期補習班個人資料檔案安全維護計畫實施辦法》</li>
+      </ul>
+      <h2>未成年人家長同意機制</h2>
+      <p>未成年學生的帳號由補習班行政人員建立，建立時需填入家長 Email，系統自動建立家長帳號並發送邀請。進階功能啟用前，系統確認家長帳號已建立並連結。</p>
+      <h2>資料安全措施</h2>
+      <ul>
+        <li>密碼使用 bcrypt 加密儲存，不以明文保存</li>
+        <li>所有 API 通訊使用 HTTPS 加密</li>
+        <li>JWT Token 設有時效，定期輪換</li>
+        <li>資料庫採 Row Level Security（PostgreSQL RLS）確保租戶隔離</li>
+        <li>定期備份，備份資料加密儲存</li>
+      </ul>
+    </div>
+  </div>
+  <footer class="footer"><div class="footer-inner"><div class="footer-bottom"><div class="copy">© 2026 mamaini.com.tw</div><div class="footer-links" style="display:flex;gap:16px;font-size:12px;"><a href="/terms.html" style="color:rgba(255,255,255,.6);">服務條款</a><a href="/privacy.html" style="color:rgba(255,255,255,.6);">隱私政策</a><span onclick="showPage('contact')" style="cursor:pointer;color:rgba(255,255,255,.6);">聯絡我們</span></div><div class="footer-yingying"><span>A brand under</span><span style="color:rgba(255,255,255,.7);font-weight:700;">YINGYING AURORA</span></div></div></div></footer>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     PAGE: REGISTER HUB
+════════════════════════════════════════ -->
+<div class="page" id="page-register">
+  <div class="register-hub">
+    <div class="register-hub-inner">
+      <div style="font-size:32px; margin-bottom:12px;">🎉</div>
+      <h1>選擇您的申請類型</h1>
+      <p>依據您的身份選擇對應的申請方式</p>
+      <div class="register-cards">
+        <div class="register-card">
+          <div class="rc-icon">🏫</div>
+          <h2>補習班入駐</h2>
+          <p>建立補習班帳號、管理老師與學生、使用完整教學管理功能</p>
+          <div class="rc-note">✨ 前 3 個月完全免費</div>
+          <button class="rc-btn" onclick="showPage('tenant-register-form')">申請補習班試用 →</button>
+        </div>
+        <div class="register-card">
+          <div class="rc-icon">🎓</div>
+          <h2>學生 / 老師申請</h2>
+          <p>加入已開通的補習班，需要補習班代碼（向補習班行政人員索取）</p>
+          <div style="height:24px"></div>
+          <button class="rc-btn" onclick="showPage('student-register-form')">申請帳號 →</button>
+        </div>
+        <div class="register-card">
+          <div class="rc-icon">👨‍👩‍👧</div>
+          <h2>家長申請</h2>
+          <p>連結孩子的學習帳號，即時查看測驗成績、出缺勤與老師通知</p>
+          <div style="height:24px"></div>
+          <button class="rc-btn" onclick="showPage('parent-register-form')">申請家長帳號 →</button>
+        </div>
+      </div>
+      <div class="register-footnote">
+        已有帳號？
+        <a onclick="showPage('login')">直接登入</a>　|　
+        <a onclick="showPage('forgot-password-form')">忘記密碼</a>
+      </div>
+    </div>
+  </div>
+  <footer class="footer"><div class="footer-inner"><div class="footer-bottom"><div class="copy">© 2026 mamaini.com.tw</div><div class="footer-links" style="display:flex;gap:16px;font-size:12px;"><a href="/terms.html" style="color:rgba(255,255,255,.6);">服務條款</a><a href="/privacy.html" style="color:rgba(255,255,255,.6);">隱私政策</a><span onclick="showPage('contact')" style="cursor:pointer;color:rgba(255,255,255,.6);">聯絡我們</span></div><div class="footer-yingying"><span>A brand under</span><span style="color:rgba(255,255,255,.7);font-weight:700;">YINGYING AURORA</span></div></div></div></footer>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     PAGE: LOGIN
+════════════════════════════════════════ -->
+<div class="page" id="page-login">
+  <div class="login-page">
+    <div class="login-inner">
+      <div style="font-size:32px; margin-bottom:12px;">👋</div>
+      <h1>請選擇登入身份</h1>
+      <p>選擇您的角色，我們會引導您前往正確的登入頁面</p>
+      <div class="login-cards">
+        <div class="login-card">
+          <div class="lc-icon">👨‍🏫</div>
+          <h2>老師 / 行政<br>補習班管理者</h2>
+          <p>管理班級、出題批改、查看弱點分析、訂閱管理</p>
+          <button class="lc-btn" onclick="window.location.href='http://localhost:5173/login'">前往登入 →</button>
+        </div>
+        <div class="login-card">
+          <div class="lc-icon">📚</div>
+          <h2>學生 / 家長</h2>
+          <p>查看測驗結果、弱點分析、課程回放、與老師溝通</p>
+          <button class="lc-btn" onclick="window.location.href='http://localhost:5173/login'">前往登入 →</button>
+        </div>
+      </div>
+      <div class="login-footnote">
+        還沒有帳號？
+        <a onclick="showPage('tenant-register-form')">補習班申請試用</a>　|　
+        <a onclick="showPage('student-register-form')">學生 / 老師申請</a>　|　
+        <a onclick="showPage('parent-register-form')">家長申請</a>　|　
+        <a onclick="showPage('forgot-password-form')">忘記密碼</a>
+      </div>
+    </div>
+  </div>
+  <footer class="footer"><div class="footer-inner"><div class="footer-bottom"><div class="copy">© 2026 mamaini.com.tw</div><div class="footer-links" style="display:flex;gap:16px;font-size:12px;"><a href="/terms.html" style="color:rgba(255,255,255,.6);">服務條款</a><a href="/privacy.html" style="color:rgba(255,255,255,.6);">隱私政策</a><span onclick="showPage('contact')" style="cursor:pointer;color:rgba(255,255,255,.6);">聯絡我們</span></div><div class="footer-yingying"><span>A brand under</span><span style="color:rgba(255,255,255,.7);font-weight:700;">YINGYING AURORA</span></div></div></div></footer>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     PAGE: TENANT REGISTER FORM
+════════════════════════════════════════ -->
+<div class="page" id="page-tenant-register-form">
+  <div class="form-page-hero">
+    <div class="form-page-hero-inner">
+      <div class="section-tag">🏫 補習班入駐申請</div>
+      <h1>開始免費試用</h1>
+      <p>前 3 個月完全免費・無需信用卡・隨時可取消</p>
+    </div>
+  </div>
+  <div class="form-page-body">
+    <div class="form-card">
+      <div class="form-steps">
+        <div class="form-step active"><span>1</span> 填寫基本資料</div>
+        <div class="form-step-arrow">→</div>
+        <div class="form-step"><span>2</span> 選擇方案</div>
+        <div class="form-step-arrow">→</div>
+        <div class="form-step"><span>3</span> 付款開通</div>
+      </div>
+      <h2 class="form-card-title">補習班資料</h2>
+      <div class="form-row">
+        <label class="form-label">補習班名稱 *</label>
+        <input type="text" class="form-input" placeholder="例：XX 數學補習班" id="tr-name">
+      </div>
+      <div class="form-row-2">
+        <div class="form-row">
+          <label class="form-label">補習班代碼（Slug）*</label>
+          <input type="text" class="form-input" placeholder="例：math-school（英文小寫）" id="tr-slug">
+          <div class="form-hint">學生申請帳號時需要此代碼</div>
+        </div>
+        <div class="form-row">
+          <label class="form-label">聯絡電話</label>
+          <input type="tel" class="form-input" placeholder="02-xxxxxxxx 或 09xxxxxxxx" id="tr-phone">
+        </div>
+      </div>
+      <h2 class="form-card-title" style="margin-top:28px;">管理者帳號</h2>
+      <div class="form-row-2">
+        <div class="form-row">
+          <label class="form-label">姓名 *</label>
+          <input type="text" class="form-input" placeholder="管理者姓名" id="tr-owner-name">
+        </div>
+        <div class="form-row">
+          <label class="form-label">Email *</label>
+          <input type="email" class="form-input" placeholder="your@email.com" id="tr-email">
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-row">
+          <label class="form-label">密碼 *</label>
+          <input type="password" class="form-input" placeholder="至少 8 碼" id="tr-password">
+        </div>
+        <div class="form-row">
+          <label class="form-label">確認密碼 *</label>
+          <input type="password" class="form-input" placeholder="再次輸入密碼" id="tr-password2">
+        </div>
+      </div>
+      <div class="form-row">
+        <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;">
+          <input type="checkbox" style="margin-top:3px;accent-color:var(--purple-500);" id="tr-agree">
+          <span style="font-size:13px;color:var(--gray-600);">我已閱讀並同意 <a onclick="showPage('legal')" style="color:var(--purple-500);text-decoration:underline;cursor:pointer;">服務條款</a> 及 <a onclick="showPage('legal')" style="color:var(--purple-500);text-decoration:underline;cursor:pointer;">隱私政策</a></span>
+        </label>
+      </div>
+      <button class="form-submit-btn" onclick="submitForm('tenant-register')">下一步：選擇方案 →</button>
+      <div class="form-back-link">已有帳號？<a onclick="showPage('login')">直接登入</a></div>
+    </div>
+    <div class="form-side-info">
+      <div class="form-info-card">
+        <div class="form-info-icon">🎁</div>
+        <h3>Beta 早鳥優惠</h3>
+        <p>前 3 個月完全免費，正式收費前會提前通知。</p>
+      </div>
+      <div class="form-info-card">
+        <div class="form-info-icon">⚡</div>
+        <h3>5 分鐘完成開通</h3>
+        <p>填完表單即可立即使用，無需等待人工審核。</p>
+      </div>
+      <div class="form-info-card">
+        <div class="form-info-icon">🔒</div>
+        <h3>資料安全</h3>
+        <p>多租戶隔離架構，學生資料完全保密，遵循個資法。</p>
+      </div>
+    </div>
+  </div>
+  <footer class="footer"><div class="footer-inner"><div class="footer-bottom"><div class="copy">© 2026 mamaini.com.tw</div><div class="footer-links" style="display:flex;gap:16px;font-size:12px;"><a href="/terms.html" style="color:rgba(255,255,255,.6);">服務條款</a><a href="/privacy.html" style="color:rgba(255,255,255,.6);">隱私政策</a><span onclick="showPage('contact')" style="cursor:pointer;color:rgba(255,255,255,.6);">聯絡我們</span></div><div class="footer-yingying"><span>A brand under</span><span style="color:rgba(255,255,255,.7);font-weight:700;">YINGYING AURORA</span></div></div></div></footer>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     PAGE: STUDENT / TEACHER REGISTER
+════════════════════════════════════════ -->
+<div class="page" id="page-student-register-form">
+  <div class="form-page-hero">
+    <div class="form-page-hero-inner">
+      <div class="section-tag">🎓 學生 / 老師帳號申請</div>
+      <h1>申請加入補習班</h1>
+      <p>請向補習班行政人員索取補習班代碼，再填寫以下表單</p>
+    </div>
+  </div>
+  <div class="form-page-body">
+    <div class="form-card">
+      <h2 class="form-card-title">選擇申請身份</h2>
+      <div class="role-select-row">
+        <div class="role-select-card active" onclick="selectRole('student', this)">
+          <div class="rs-icon">📚</div>
+          <div class="rs-label">學生</div>
+        </div>
+        <div class="role-select-card" onclick="selectRole('teacher', this)">
+          <div class="rs-icon">👨‍🏫</div>
+          <div class="rs-label">老師</div>
+        </div>
+      </div>
+      <h2 class="form-card-title" style="margin-top:24px;">基本資料</h2>
+      <div class="form-row">
+        <label class="form-label">補習班代碼 *</label>
+        <input type="text" class="form-input" placeholder="請向補習班行政人員索取" id="sr-slug">
+        <div class="form-hint">輸入後將自動顯示補習班名稱以確認</div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-row">
+          <label class="form-label">姓名 *</label>
+          <input type="text" class="form-input" placeholder="請輸入真實姓名" id="sr-name">
+        </div>
+        <div class="form-row">
+          <label class="form-label">身份證字號 *</label>
+          <input type="text" class="form-input" placeholder="A123456789" id="sr-id">
+          <div class="form-hint">用於帳號唯一識別，加密儲存</div>
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-row">
+          <label class="form-label">生日 *</label>
+          <input type="date" class="form-input" id="sr-birth">
+        </div>
+        <div class="form-row">
+          <label class="form-label">手機號碼</label>
+          <input type="tel" class="form-input" placeholder="09xxxxxxxx" id="sr-phone">
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-row">
+          <label class="form-label">Email *</label>
+          <input type="email" class="form-input" placeholder="your@email.com" id="sr-email">
+        </div>
+        <div class="form-row">
+          <label class="form-label">密碼 *</label>
+          <input type="password" class="form-input" placeholder="至少 8 碼" id="sr-password">
+        </div>
+      </div>
+      <div class="form-row" id="sr-school-row">
+        <label class="form-label">就讀學校</label>
+        <input type="text" class="form-input" placeholder="例：台北市立中山國中" id="sr-school">
+      </div>
+      <div class="form-row">
+        <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;">
+          <input type="checkbox" style="margin-top:3px;accent-color:var(--purple-500);">
+          <span style="font-size:13px;color:var(--gray-600);">我已閱讀並同意 <a onclick="showPage('legal')" style="color:var(--purple-500);text-decoration:underline;cursor:pointer;">服務條款</a> 及 <a onclick="showPage('legal')" style="color:var(--purple-500);text-decoration:underline;cursor:pointer;">隱私政策</a></span>
+        </label>
+      </div>
+      <button class="form-submit-btn" onclick="submitForm('student-register')">送出申請 →</button>
+      <div class="form-back-link">已有帳號？<a onclick="showPage('login')">直接登入</a>　|　補習班想入駐？<a onclick="showPage('tenant-register-form')">點此申請</a></div>
+    </div>
+    <div class="form-side-info">
+      <div class="form-info-card">
+        <div class="form-info-icon">📋</div>
+        <h3>申請流程</h3>
+        <p>送出後補習班管理者將審核您的申請，審核通過後會寄送 Email 通知。</p>
+      </div>
+      <div class="form-info-card">
+        <div class="form-info-icon">❓</div>
+        <h3>找不到補習班代碼？</h3>
+        <p>請聯絡您的補習班行政人員或老師，請他們提供補習班代碼（Slug）。</p>
+      </div>
+    </div>
+  </div>
+  <footer class="footer"><div class="footer-inner"><div class="footer-bottom"><div class="copy">© 2026 mamaini.com.tw</div><div class="footer-links" style="display:flex;gap:16px;font-size:12px;"><a href="/terms.html" style="color:rgba(255,255,255,.6);">服務條款</a><a href="/privacy.html" style="color:rgba(255,255,255,.6);">隱私政策</a><span onclick="showPage('contact')" style="cursor:pointer;color:rgba(255,255,255,.6);">聯絡我們</span></div><div class="footer-yingying"><span>A brand under</span><span style="color:rgba(255,255,255,.7);font-weight:700;">YINGYING AURORA</span></div></div></div></footer>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     PAGE: PARENT REGISTER
+════════════════════════════════════════ -->
+<div class="page" id="page-parent-register-form">
+  <div class="form-page-hero">
+    <div class="form-page-hero-inner">
+      <div class="section-tag">👨‍👩‍👧 家長帳號申請</div>
+      <h1>申請連結孩子的帳號</h1>
+      <p>即時掌握孩子的學習進度、出缺勤與老師通知</p>
+    </div>
+  </div>
+  <div class="form-page-body">
+    <div class="form-card">
+      <h2 class="form-card-title">Step 1：確認孩子的帳號</h2>
+      <div class="form-row-2">
+        <div class="form-row">
+          <label class="form-label">補習班代碼 *</label>
+          <input type="text" class="form-input" placeholder="向補習班索取" id="pr-slug">
+        </div>
+        <div class="form-row">
+          <label class="form-label">孩子的身份證字號 *</label>
+          <input type="text" class="form-input" placeholder="A123456789" id="pr-child-id">
+          <div class="form-hint">用於確認孩子的學生帳號</div>
+        </div>
+      </div>
+      <h2 class="form-card-title" style="margin-top:24px;">Step 2：建立家長帳號</h2>
+      <div class="form-row-2">
+        <div class="form-row">
+          <label class="form-label">家長姓名 *</label>
+          <input type="text" class="form-input" placeholder="請輸入真實姓名" id="pr-name">
+        </div>
+        <div class="form-row">
+          <label class="form-label">Email *</label>
+          <input type="email" class="form-input" placeholder="your@email.com" id="pr-email">
+          <div class="form-hint">帳號驗證信將寄送至此信箱</div>
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-row">
+          <label class="form-label">手機號碼</label>
+          <input type="tel" class="form-input" placeholder="09xxxxxxxx（選填）" id="pr-phone">
+        </div>
+        <div class="form-row">
+          <label class="form-label">密碼 *</label>
+          <input type="password" class="form-input" placeholder="至少 8 碼" id="pr-password">
+        </div>
+      </div>
+      <div class="form-row">
+        <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;">
+          <input type="checkbox" style="margin-top:3px;accent-color:var(--purple-500);">
+          <span style="font-size:13px;color:var(--gray-600);">我已閱讀並同意 <a onclick="showPage('legal')" style="color:var(--purple-500);text-decoration:underline;cursor:pointer;">服務條款</a> 及 <a onclick="showPage('legal')" style="color:var(--purple-500);text-decoration:underline;cursor:pointer;">隱私政策</a></span>
+        </label>
+      </div>
+      <button class="form-submit-btn" onclick="submitForm('parent-register')">送出申請 →</button>
+      <div class="form-back-link">已有帳號？<a onclick="showPage('login')">直接登入</a></div>
+    </div>
+    <div class="form-side-info">
+      <div class="form-info-card">
+        <div class="form-info-icon">📱</div>
+        <h3>申請後可以做什麼？</h3>
+        <ul style="font-size:13px;color:var(--gray-500);line-height:2;padding-left:16px;margin:0;">
+          <li>查看孩子每次測驗成績</li>
+          <li>接收出缺勤 LINE 通知</li>
+          <li>查看學習弱點分析</li>
+          <li>申請孩子請假</li>
+        </ul>
+      </div>
+      <div class="form-info-card">
+        <div class="form-info-icon">🔔</div>
+        <h3>審核說明</h3>
+        <p>補習班管理者確認家長身份後，您將收到 Email 通知帳號已開通。</p>
+      </div>
+    </div>
+  </div>
+  <footer class="footer"><div class="footer-inner"><div class="footer-bottom"><div class="copy">© 2026 mamaini.com.tw</div><div class="footer-links" style="display:flex;gap:16px;font-size:12px;"><a href="/terms.html" style="color:rgba(255,255,255,.6);">服務條款</a><a href="/privacy.html" style="color:rgba(255,255,255,.6);">隱私政策</a><span onclick="showPage('contact')" style="cursor:pointer;color:rgba(255,255,255,.6);">聯絡我們</span></div><div class="footer-yingying"><span>A brand under</span><span style="color:rgba(255,255,255,.7);font-weight:700;">YINGYING AURORA</span></div></div></div></footer>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     PAGE: FORGOT PASSWORD
+════════════════════════════════════════ -->
+<div class="page" id="page-forgot-password-form">
+  <div class="form-page-hero">
+    <div class="form-page-hero-inner">
+      <div class="section-tag">🔑 重設密碼</div>
+      <h1>忘記密碼了嗎？</h1>
+      <p>輸入您的 Email，我們將寄送重設連結</p>
+    </div>
+  </div>
+  <div class="form-page-body form-page-body-narrow">
+    <div class="form-card">
+      <div style="text-align:center;font-size:48px;margin-bottom:16px;">🔐</div>
+      <h2 class="form-card-title" style="text-align:center;">重設您的密碼</h2>
+      <p style="text-align:center;font-size:14px;color:var(--gray-400);margin-bottom:28px;">請輸入您註冊時使用的 Email，系統將寄送重設連結（有效期 30 分鐘）</p>
+      <div class="form-row">
+        <label class="form-label">Email *</label>
+        <input type="email" class="form-input" placeholder="your@email.com" id="fp-email">
+      </div>
+      <div class="form-row">
+        <label class="form-label">手機號碼（選填，可加快驗證）</label>
+        <input type="tel" class="form-input" placeholder="09xxxxxxxx" id="fp-phone">
+      </div>
+      <button class="form-submit-btn" onclick="submitForm('forgot-password')">寄送重設連結 →</button>
+      <div class="form-back-link" style="text-align:center;margin-top:16px;">
+        想起來了？<a onclick="showPage('login')">直接登入</a>　|　還沒有帳號？<a onclick="showPage('register')">立即申請</a>
+      </div>
+    </div>
+  </div>
+  <footer class="footer"><div class="footer-inner"><div class="footer-bottom"><div class="copy">© 2026 mamaini.com.tw</div><div class="footer-links" style="display:flex;gap:16px;font-size:12px;"><a href="/terms.html" style="color:rgba(255,255,255,.6);">服務條款</a><a href="/privacy.html" style="color:rgba(255,255,255,.6);">隱私政策</a><span onclick="showPage('contact')" style="cursor:pointer;color:rgba(255,255,255,.6);">聯絡我們</span></div><div class="footer-yingying"><span>A brand under</span><span style="color:rgba(255,255,255,.7);font-weight:700;">YINGYING AURORA</span></div></div></div></footer>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     PAGE: CONTACT
+════════════════════════════════════════ -->
+<div class="page" id="page-contact">
+  <div class="page-hero">
+    <div class="page-hero-inner">
+      <div class="section-tag">聯絡我們</div>
+      <h1>我們很樂意幫助你</h1>
+      <p>購買詢問、技術問題、企業合作，1 個工作天內回覆。</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="contact-grid">
+      <div>
+        <h2 style="font-size:22px; font-weight:800; color:var(--navy); margin-bottom:6px;">聯絡資訊</h2>
+        <p style="font-size:14px; color:var(--gray-400); margin-bottom:0;">選擇最方便你的聯絡方式</p>
+        <div class="contact-info-items">
+          <div class="contact-info-item">
+            <div class="ci-icon">📧</div>
+            <div>
+              <div class="ci-title">Email 聯絡</div>
+              <div class="ci-desc"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="4a222f2626250a272b272b23242364292527643e3d">[email&#160;protected]</a><br>1 個工作天內回覆</div>
+            </div>
+          </div>
+          <div class="contact-info-item">
+            <div class="ci-icon">💬</div>
+            <div>
+              <div class="ci-title">LINE 官方帳號</div>
+              <div class="ci-desc"><a href="https://line.me/R/ti/p/@173illne" target="_blank" style="color:var(--purple-600);">@173illne</a><br>適合快速問答</div>
+            </div>
+          </div>
+          <div class="contact-info-item">
+            <div class="ci-icon">📅</div>
+            <div>
+              <div class="ci-title">預約線上說明會</div>
+              <div class="ci-desc">30 分鐘 Google Meet<br>PM 親自說明，填表後安排時間</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="contact-form-wrap">
+          <h3 style="font-size:18px; font-weight:700; color:var(--navy); margin-bottom:24px;">傳送訊息</h3>
+          <div class="form-row">
+            <label class="form-label">您的姓名 *</label>
+            <input type="text" class="form-input" placeholder="請輸入姓名">
+          </div>
+          <div class="form-row">
+            <label class="form-label">補習班名稱（選填）</label>
+            <input type="text" class="form-input" placeholder="例：XX 數學補習班">
+          </div>
+          <div class="form-row">
+            <label class="form-label">Email *</label>
+            <input type="email" class="form-input" placeholder="your@email.com">
+          </div>
+          <div class="form-row">
+            <label class="form-label">聯絡目的</label>
+            <select class="form-select">
+              <option>購買方案詢問</option>
+              <option>申請 Beta 試用</option>
+              <option>技術問題回報</option>
+              <option>企業合作洽談</option>
+              <option>其他</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label class="form-label">訊息內容 *</label>
+            <textarea class="form-textarea" placeholder="請描述您的問題或需求..."></textarea>
+          </div>
+          <button class="btn-primary form-submit" style="padding:13px;">送出訊息</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Beta CTA -->
+    <div class="beta-cta-card">
+      <h2>🚀 徵求第一批 Beta 夥伴</h2>
+      <p>我們正在尋找 3～5 間願意提供真實回饋的補習班。<br>你的意見將直接影響產品的未來方向。</p>
+      <div class="beta-perks">
+        <div class="beta-perk">🎁 前 3 個月完全免費</div>
+        <div class="beta-perk">📞 PM 一對一說明</div>
+        <div class="beta-perk">🎯 你的回饋直接影響產品</div>
+      </div>
+      <button class="btn-primary btn-large" onclick="showPage('tenant-register-form')">申請 Beta 夥伴 →</button>
+    </div>
+  </div>
+
+  <footer class="footer"><div class="footer-inner"><div class="footer-bottom"><div class="copy">© 2026 mamaini.com.tw</div><div class="footer-links" style="display:flex;gap:16px;font-size:12px;"><a href="/terms.html" style="color:rgba(255,255,255,.6);">服務條款</a><a href="/privacy.html" style="color:rgba(255,255,255,.6);">隱私政策</a><span onclick="showPage('contact')" style="cursor:pointer;color:rgba(255,255,255,.6);">聯絡我們</span></div><div class="footer-yingying"><span>A brand under</span><span style="color:rgba(255,255,255,.7);font-weight:700;">YINGYING AURORA</span></div></div></div></footer>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     PAGE: FAQ
+════════════════════════════════════════ -->
+<div class="page" id="page-faq">
+  <div class="page-hero">
+    <div class="page-hero-inner">
+      <div class="section-tag">常見問題</div>
+      <h1>有任何疑問嗎？</h1>
+      <p>以下是使用者最常詢問的問題，找不到答案歡迎直接聯絡我們。</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="faq-list">
+
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">MaMaINi 是什麼？<span class="faq-arrow">▼</span></div>
+        <div class="faq-a">MaMaINi（媽媽愛你）是一個專為台灣補習班打造的 AI 教學管理平台，幫助老師出題、追蹤弱點、管理課程，同時讓家長透過 LINE 掌握孩子學習狀況。</div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">需要安裝任何軟體嗎？<span class="faq-arrow">▼</span></div>
+        <div class="faq-a">不需要。MaMaINi 是網頁應用程式，開啟瀏覽器即可使用，支援電腦與手機。</div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">免費試用有什麼限制？<span class="faq-arrow">▼</span></div>
+        <div class="faq-a">試用期 30 天，功能與付費版完全相同，不需要信用卡，到期後再決定是否訂閱。</div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">學生數超過方案上限怎麼辦？<span class="faq-arrow">▼</span></div>
+        <div class="faq-a">標準方案每超過 1 位學生，每月加收 NT$30，系統自動計算，帳單透明無隱藏費用。</div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">家長如何查看孩子的學習狀況？<span class="faq-arrow">▼</span></div>
+        <div class="faq-a">家長綁定 LINE 後，可在 LINE 收到測驗通知、老師回覆等摘要；也可登入家長帳號，查看成績報告與出缺勤紀錄。</div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">題庫是哪裡來的？<span class="faq-arrow">▼</span></div>
+        <div class="faq-a">平台內建依 108 課綱分類的題庫，涵蓋數學、自然科學、英語等科目；老師也可以自行上傳或手動新增題目。</div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">資料安全嗎？<span class="faq-arrow">▼</span></div>
+        <div class="faq-a">平台架設於 Google Cloud，資料加密儲存於台灣（彰化）資料中心，符合中華民國個人資料保護法規範。</div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">可以匯出成績資料嗎？<span class="faq-arrow">▼</span></div>
+        <div class="faq-a">可以。老師可以匯出學生成績報表，管理員可以匯出班級統計資料。</div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">補習班停止使用後，資料如何處理？<span class="faq-arrow">▼</span></div>
+        <div class="faq-a">帳號刪除申請送出後，30 天內完成資料銷毀，個人識別資料不會被保留。</div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">如果有問題，如何聯繫客服？<span class="faq-arrow">▼</span></div>
+        <div class="faq-a">可透過 LINE 官方帳號 @173illne 或 Email <a href="mailto:hello@mamaini.com.tw" style="color:var(--purple-600);">hello@mamaini.com.tw</a> 聯繫我們，平均在一個工作天內回覆。</div>
+      </div>
+
+    </div>
+
+    <div style="text-align:center; margin-top:48px;">
+      <p style="font-size:14px; color:var(--gray-400); margin-bottom:16px;">還有其他問題嗎？</p>
+      <button class="btn-primary" onclick="showPage('contact')">聯絡我們 →</button>
+    </div>
+  </div>
+
+  <footer class="footer"><div class="footer-inner"><div class="footer-bottom"><div class="copy">© 2026 mamaini.com.tw</div><div class="footer-links" style="display:flex;gap:16px;font-size:12px;"><a href="/terms.html" style="color:rgba(255,255,255,.6);">服務條款</a><a href="/privacy.html" style="color:rgba(255,255,255,.6);">隱私政策</a><span onclick="showPage('contact')" style="cursor:pointer;color:rgba(255,255,255,.6);">聯絡我們</span></div><div class="footer-yingying"><span>A brand under</span><span style="color:rgba(255,255,255,.7);font-weight:700;">YINGYING AURORA</span></div></div></div></footer>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════ -->
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+function toggleNavDropdown(id) {
+  const menuId = 'nav-dropdown-menu-' + id;
+  const otherId = id === 'register' ? 'nav-dropdown-menu-login' : 'nav-dropdown-menu-register';
+  const menu = document.getElementById(menuId);
+  const other = document.getElementById(otherId);
+  const isOpen = menu.classList.contains('open');
+  // 關閉另一個
+  if (other) other.classList.remove('open');
+  menu.classList.toggle('open', !isOpen);
+}
+
+function closeNavDropdown() {
+  document.querySelectorAll('.nav-dropdown-menu').forEach(m => m.classList.remove('open'));
+}
+
+// 點外部關閉 dropdown
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.nav-dropdown')) closeNavDropdown();
+});
+
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-links button').forEach(b => b.classList.remove('active'));
+  const page = document.getElementById('page-' + name);
+  if (page) { page.classList.add('active'); }
+  const btn = document.querySelector('[data-page="' + name + '"]');
+  if (btn) btn.classList.add('active');
+  window.scrollTo({top: 0, behavior: 'smooth'});
+  setTimeout(() => {
+    document.querySelectorAll('.reveal').forEach(el => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < window.innerHeight) el.classList.add('visible');
+    });
+  }, 100);
+}
+
+function selectRole(role, el) {
+  document.querySelectorAll('.role-select-card').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// 表單提交：跳轉到 Vue app 對應頁面
+function submitForm(type) {
+  const routes = {
+    'tenant-register':  'http://localhost:5173/tenant-register',
+    'student-register': 'http://localhost:5173/register',
+    'parent-register':  'http://localhost:5173/parent-register',
+    'forgot-password':  'http://localhost:5173/forgot-password',
+  };
+  const url = routes[type];
+  if (url) window.location.href = url;
+}
+
+function showRole(name, btn) {
+  document.querySelectorAll('.role-content').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('.role-tab').forEach(b => b.classList.remove('active'));
+  const el = document.getElementById('role-' + name);
+  if (el) el.classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+
+function showRole2(name, btn) {
+  document.querySelectorAll('.role-content2').forEach(c => { c.style.display = 'none'; });
+  document.querySelectorAll('#page-features .role-tab').forEach(b => b.classList.remove('active'));
+  const el = document.getElementById('role2-' + name);
+  if (el) el.style.display = 'grid';
+  if (btn) btn.classList.add('active');
+}
+
+function togglePricing(type) {
+  document.getElementById('pricing-biz').style.display = type === 'biz' ? 'block' : 'none';
+  document.getElementById('pricing-stu').style.display = type === 'stu' ? 'block' : 'none';
+  document.getElementById('tog-biz').classList.toggle('active', type === 'biz');
+  document.getElementById('tog-stu').classList.toggle('active', type === 'stu');
+}
+
+function toggleFaq(el) {
+  const item = el.closest('.faq-item');
+  item.classList.toggle('open');
+}
+
+function showLegal(tab, btn) {
+  document.querySelectorAll('.legal-content').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('.legal-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById('legal-' + tab).classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  showPage('home');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+});
+</script>
+</body>
+</html>
